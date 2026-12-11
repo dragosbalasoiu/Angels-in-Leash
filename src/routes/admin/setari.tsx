@@ -1,9 +1,7 @@
-import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
-import { ShieldCheck, UserMinus } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -11,29 +9,24 @@ import { api } from "@/convex/_generated/api.js";
 import SettingsCard from "@/components/account/settings-card.tsx";
 import AdminHeader from "@/components/admin/admin-header.tsx";
 import { TextAreaField, TextField } from "@/components/admin/form-fields.tsx";
-import ConfirmAction from "@/components/confirm-action.tsx";
-import StatusBadge from "@/components/status-badge.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { FieldGroup } from "@/components/ui/field.tsx";
-import { Input } from "@/components/ui/input.tsx";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { Spinner } from "@/components/ui/spinner.tsx";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs.tsx";
 import { errorMessage } from "@/lib/format.ts";
+import AdminsCard from "./-components/admins-card.tsx";
 import BrandImages from "./-components/brand-images.tsx";
-import PlanSettings from "./-components/plan-settings.tsx";
 import SeoSettings from "./-components/seo-settings.tsx";
 import ThemeSettings from "./-components/theme-settings.tsx";
 
 export const Route = createFileRoute("/admin/setari")({
   validateSearch: z.object({
-    tab: z.enum(["canisa", "tema", "pachet", "seo"]).optional().catch(undefined),
+    tab: z.enum(["canisa", "tema", "seo"]).optional().catch(undefined),
   }),
   head: () => ({ meta: [{ title: "Setări" }] }),
   component: Page,
 });
-
-const SHOW_PLAN_EDITOR = import.meta.env.VITE_ENABLE_PLAN_EDITOR === "true";
 
 type Settings = NonNullable<FunctionReturnType<typeof api.admin.settings.get>>;
 
@@ -183,118 +176,20 @@ function SettingsForm({ settings }: { settings: Settings | null }) {
   );
 }
 
-function AdminsCard() {
-  const admins = useQuery(api.admin.settings.listAdmins);
-  const promote = useMutation(api.admin.settings.promoteToAdmin);
-  const demote = useMutation(api.admin.settings.demoteAdmin);
-  const [email, setEmail] = useState("");
-  const [name, setName] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const add = async () => {
-    if (!email.trim()) return;
-    setBusy(true);
-    try {
-      await promote({ email: email.trim(), name: name.trim() || undefined });
-      toast.success("Administrator adăugat.");
-      setEmail("");
-      setName("");
-    } catch (error) {
-      toast.error(errorMessage(error, "Nu am putut adăuga administratorul."));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <SettingsCard
-      title="Administratori"
-      description="Utilizatorii cu rol de administrator au acces complet la panoul de administrare."
-    >
-      <div className="space-y-4">
-        {admins === undefined ? (
-          <Skeleton className="h-16 w-full" />
-        ) : (
-          <ul className="divide-y rounded-xl border">
-            {admins.map((a) => (
-              <li key={a._id} className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm">
-                <div className="min-w-0">
-                  <p className="flex flex-wrap items-center gap-2 font-medium">
-                    <ShieldCheck className="size-4 text-primary" aria-hidden />
-                    <span>{a.name ?? a.email ?? "Administrator"}</span>
-                    {a.isSelf ? <StatusBadge tone="ok">Tu</StatusBadge> : null}
-                    {!a.hasAccount ? <StatusBadge tone="neutral">Nu s-a autentificat încă</StatusBadge> : null}
-                  </p>
-                  {a.email && a.name ? <p className="text-xs text-muted-foreground">{a.email}</p> : null}
-                </div>
-                {!a.isSelf ? (
-                  <ConfirmAction
-                    trigger={
-                      <Button size="sm" variant="ghost" className="text-muted-foreground hover:text-destructive">
-                        <UserMinus aria-hidden />
-                        Retrage admin
-                      </Button>
-                    }
-                    title="Retragi rolul de administrator?"
-                    description={`„${a.name ?? a.email ?? "Utilizatorul"}” va deveni utilizator obișnuit (proprietar).`}
-                    confirmLabel="Retrage rolul"
-                    onConfirm={async () => {
-                      try {
-                        await demote({ userId: a._id });
-                        toast.success("Rolul de admin a fost retras.");
-                      } catch (error) {
-                        toast.error(errorMessage(error, "Rolul nu a putut fi retras."));
-                      }
-                    }}
-                  />
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void add();
-          }}
-          className="flex flex-col gap-2 sm:flex-row"
-        >
-          <Input
-            type="email"
-            placeholder="Email utilizator (existent sau nou)"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <Input
-            placeholder="Nume (opțional)"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="sm:max-w-48"
-          />
-          <Button type="submit" variant="secondary" disabled={!email.trim() || busy}>
-            {busy ? <Spinner /> : null}
-            Adaugă admin
-          </Button>
-        </form>
-      </div>
-    </SettingsCard>
-  );
-}
-
 function Page() {
+  const isDemoMode = import.meta.env.VITE_DEMO_MODE === "true";
   const { tab = "canisa" } = Route.useSearch();
   const settings = useQuery(api.admin.settings.get, tab !== "seo" ? {} : "skip");
   const seo = useQuery(api.admin.seo.get, tab === "seo" ? {} : "skip");
   const navigate = Route.useNavigate();
   return (
     <div className="mx-auto max-w-2xl">
-      <AdminHeader title="Setări" description="Identitatea canisei, tema vizuală, pachetul și SEO." />
+      <AdminHeader title="Setări" description="Identitatea canisei, tema vizuală și SEO." />
       <Tabs
         value={tab}
         onValueChange={(v: string) =>
           void navigate({
-            search: { tab: v === "canisa" ? undefined : (v as "tema" | "pachet" | "seo") },
+            search: { tab: v === "canisa" ? undefined : (v as "tema" | "seo") },
             replace: true,
           })
         }
@@ -302,7 +197,6 @@ function Page() {
         <TabsList className="mb-6 flex-wrap">
           <TabsTrigger value="canisa">Canisa</TabsTrigger>
           <TabsTrigger value="tema">Temă</TabsTrigger>
-          {SHOW_PLAN_EDITOR ? <TabsTrigger value="pachet">Pachet & Module</TabsTrigger> : null}
           <TabsTrigger value="seo">SEO</TabsTrigger>
         </TabsList>
       </Tabs>
@@ -333,25 +227,6 @@ function Page() {
           headerStyle: "sticky",
           footerStyle: "columns",
         }} disabled={settings === null} />
-      ) : tab === "pachet" && SHOW_PLAN_EDITOR ? (
-        <PlanSettings
-          initialPlan={settings?.plan ?? "pro"}
-          initialMaxBreeds={settings?.maxBreeds ?? 3}
-          initialFeatures={settings?.features ?? {
-            waitlist: true,
-            compatQuiz: true,
-            temperament: true,
-            heatAndMating: true,
-            puppyTracking: true,
-            contracts: true,
-            ownerPortal: true,
-            finance: true,
-            notifications: true,
-            blog: true,
-            translations: true,
-          }}
-          disabled={settings === null}
-        />
       ) : (
         <div className="space-y-4">
           <BrandImages
@@ -359,7 +234,7 @@ function Page() {
             urls={{ logo: settings?.logoUrl ?? null, favicon: settings?.faviconUrl ?? null, cover: settings?.coverUrl ?? null }}
           />
           <SettingsForm settings={settings} />
-          <AdminsCard />
+          {!isDemoMode ? <AdminsCard /> : null}
         </div>
       )}
     </div>

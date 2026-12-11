@@ -1,6 +1,7 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "../_generated/server";
 import { requireBreeder } from "../lib/auth";
+import { requireFeature } from "../lib/features";
 import { deleteTranslations, queueTranslation } from "../lib/translations";
 import { notFound, optionalText } from "../lib/validate";
 import { galleryCategoryV } from "../shared/validators";
@@ -11,6 +12,7 @@ export const list = query({
   args: {},
   handler: async (ctx) => {
     await requireBreeder(ctx);
+    await requireFeature(ctx, "gallery");
     const photos = await ctx.db.query("galleryPhotos").withIndex("by_addedAt").order("desc").take(300);
     return await Promise.all(
       photos.map(async (p) => ({
@@ -28,6 +30,7 @@ export const add = mutation({
   args: { images: v.array(v.id("_storage")), category: galleryCategoryV },
   handler: async (ctx, args) => {
     await requireBreeder(ctx);
+    await requireFeature(ctx, "gallery");
     if (args.images.length === 0 || args.images.length > MAX_BATCH) {
       throw new ConvexError({ code: "BAD_REQUEST", message: `Adaugă între 1 și ${MAX_BATCH} poze odată.` });
     }
@@ -48,6 +51,7 @@ export const update = mutation({
   args: { id: v.id("galleryPhotos"), category: galleryCategoryV, caption: v.optional(v.string()) },
   handler: async (ctx, args) => {
     await requireBreeder(ctx);
+    await requireFeature(ctx, "gallery");
     const photo = await ctx.db.get("galleryPhotos", args.id);
     if (!photo) notFound("Fotografia");
     await ctx.db.patch("galleryPhotos", args.id, {
@@ -63,6 +67,7 @@ export const remove = mutation({
   args: { id: v.id("galleryPhotos") },
   handler: async (ctx, args) => {
     await requireBreeder(ctx);
+    await requireFeature(ctx, "gallery");
     const photo = await ctx.db.get("galleryPhotos", args.id);
     if (!photo) notFound("Fotografia");
     await ctx.db.delete("galleryPhotos", args.id);

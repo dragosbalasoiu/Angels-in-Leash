@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
+    "dev:demo": "VITE_DEMO_MODE=true vite dev",
     "preview": "vite preview",
     "build": "vite build",
     "generate-routes": "tsr generate",

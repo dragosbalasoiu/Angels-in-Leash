@@ -19,7 +19,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { errorMessage, formatDate, relativeDays } from "@/lib/format.ts";
 import CycleForm, { type CycleValues } from "./cycle-form.tsx";
-import { MucusPanel, ProgesteronePanel } from "./cycle-panels.tsx";
+import { ProgesteronePanel } from "./cycle-panels.tsx";
 
 type Cycle = NonNullable<FunctionReturnType<typeof api.admin.heat.listForDog>>["cycles"][number];
 
@@ -97,7 +97,7 @@ function CycleCard({ cycle, onEdit }: { cycle: Cycle; onEdit: () => void }) {
   const remove = useMutation(api.admin.heat.removeCycle);
   const [open, setOpen] = useState(false);
   const length = cycle.endDate ? dayOfLife(cycle.startDate, cycle.endDate) + 1 : null;
-  const extras = cycle.tests.length + cycle.mucus.length;
+  const extras = cycle.tests.length;
 
   return (
     <li className="rounded-2xl border bg-card">
@@ -161,14 +161,13 @@ function CycleCard({ cycle, onEdit }: { cycle: Cycle; onEdit: () => void }) {
             />
           }
         >
-          {open ? "Ascunde" : "Progesteron și mucus"}
+          {open ? "Ascunde" : "Progesteron"}
           {extras ? <span className="font-mono text-xs">({extras})</span> : null}
           <ChevronDown className={open ? "size-4 rotate-180 transition-transform" : "size-4 transition-transform"} aria-hidden />
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <div className="grid gap-6 border-t p-4 lg:grid-cols-2">
+          <div className="border-t p-4">
             <ProgesteronePanel cycleId={cycle._id} startDate={cycle.startDate} tests={cycle.tests} />
-            <MucusPanel cycleId={cycle._id} startDate={cycle.startDate} readings={cycle.mucus} />
           </div>
         </CollapsibleContent>
       </Collapsible>

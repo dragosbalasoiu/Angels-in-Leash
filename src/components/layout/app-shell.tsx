@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
-import { ExternalLink, LogOut, Menu } from "lucide-react";
+import { ExternalLink, LogOut, Menu, RotateCcw } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button.tsx";
 import {
   Sheet,
@@ -10,8 +11,11 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet.tsx";
 import { useAuth } from "@/hooks/use-auth.ts";
+import { getDemoConvexClient } from "@/lib/demo/demo-client.ts";
 import type { NavItem } from "@/lib/site.ts";
 import Brand from "./brand.tsx";
+
+const IS_DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
 
 const ITEM_CLASS =
   "flex cursor-pointer items-center rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[status=active]:bg-accent data-[status=active]:text-accent-foreground";
@@ -76,6 +80,23 @@ export default function AppShell({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [resetting, setResetting] = useState(false);
+
+  const handleResetDemo = async () => {
+    setResetting(true);
+    try {
+      await getDemoConvexClient().resetDemo();
+      toast.success("Datele demo au fost resetate la starea inițială.");
+      if (typeof window !== "undefined") {
+        window.location.reload();
+      }
+    } catch {
+      toast.error("Nu am putut reseta datele demo.");
+    } finally {
+      setResetting(false);
+    }
+  };
+
   return (
     <div className="flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-5 border-r bg-sidebar p-4 md:flex">
@@ -95,6 +116,26 @@ export default function AppShell({
           <div className="md:hidden">
             <Brand />
           </div>
+          {IS_DEMO_MODE ? (
+            <div className="mr-auto flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="hidden sm:inline">
+                <strong className="text-foreground">Mod Demo local</strong> · modificările se salvează doar în browserul tău
+              </span>
+              <span className="sm:hidden">
+                <strong className="text-foreground">Mod Demo</strong>
+              </span>
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                disabled={resetting}
+                onClick={() => void handleResetDemo()}
+              >
+                <RotateCcw className="size-3.5" aria-hidden />
+                Resetează demo
+              </Button>
+            </div>
+          ) : null}
           <div className="flex items-center gap-1">
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger

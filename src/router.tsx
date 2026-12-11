@@ -1,5 +1,6 @@
 import { ConvexAuthProvider } from "@convex-dev/auth/react";
 import { ConvexQueryClient } from "@convex-dev/react-query";
+import { ConvexProviderWithAuth, type ConvexReactClient } from "convex/react";
 import {
   QueryClient,
   hashKey,
@@ -15,7 +16,18 @@ import {
   toRomanianPath,
 } from "@/convex/shared/i18nPaths.ts";
 import RouteError from "@/components/route-error.tsx";
+import { getDemoConvexClient } from "@/lib/demo/demo-client.ts";
 import { routeTree, type FileRouteTypes } from "./routeTree.gen.ts";
+
+const IS_DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
+
+function useDemoAuth() {
+  return {
+    isLoading: false,
+    isAuthenticated: true,
+    fetchAccessToken: async () => "demo-token",
+  };
+}
 
 function missingQueryFn({ queryKey }: QueryFunctionContext): never {
   throw new Error(
@@ -36,10 +48,13 @@ export function getRouter() {
     );
   }
 
-  const convexQueryClient = new ConvexQueryClient(
-    CONVEX_URL ?? "http://localhost:3000",
-    { expectAuth: false },
-  );
+  const demoClient = IS_DEMO_MODE ? getDemoConvexClient() : null;
+  const convexQueryClient = demoClient
+    ? new ConvexQueryClient(demoClient as unknown as ConvexReactClient, { expectAuth: false })
+    : new ConvexQueryClient(CONVEX_URL ?? "http://localhost:3000", { expectAuth: false });
+  if (demoClient && typeof window === "undefined") {
+    (convexQueryClient as unknown as { serverHttpClient: unknown }).serverHttpClient = demoClient;
+  }
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
@@ -87,18 +102,23 @@ export function getRouter() {
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
     defaultErrorComponent: RouteError,
-    Wrap: ({ children }) => (
-      <ConvexAuthProvider
-        client={convexQueryClient.convexClient}
-        api={{
-          refreshSession: api.auth.refreshSession,
-          signOut: api.auth.signOut,
-          isAuthenticated: api.auth.isAuthenticated,
-        }}
-      >
-        {children}
-      </ConvexAuthProvider>
-    ),
+    Wrap: ({ children }) =>
+      IS_DEMO_MODE ? (
+        <ConvexProviderWithAuth client={convexQueryClient.convexClient} useAuth={useDemoAuth}>
+          {children}
+        </ConvexProviderWithAuth>
+      ) : (
+        <ConvexAuthProvider
+          client={convexQueryClient.convexClient}
+          api={{
+            refreshSession: api.auth.refreshSession,
+            signOut: api.auth.signOut,
+            isAuthenticated: api.auth.isAuthenticated,
+          }}
+        >
+          {children}
+        </ConvexAuthProvider>
+      ),
   });
 
   setupRouterSsrQueryIntegration({ router, queryClient });

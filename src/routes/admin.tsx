@@ -2,6 +2,7 @@ import { Outlet, createFileRoute } from "@tanstack/react-router";
 import AppShell from "@/components/layout/app-shell.tsx";
 import RequireRole from "@/components/layout/require-role.tsx";
 import { useKennel } from "@/hooks/use-kennel.ts";
+import { useMe } from "@/hooks/use-me.ts";
 import { filterNavByFeatures, site } from "@/lib/site.ts";
 
 export const Route = createFileRoute("/admin")({
@@ -11,7 +12,8 @@ export const Route = createFileRoute("/admin")({
 
 function AdminLayout() {
   const kennel = useKennel();
-  const items = filterNavByFeatures(site.adminNav, kennel.features);
+  const { me } = useMe();
+  const items = filterNavByFeatures(site.adminNav, kennel.features, Boolean(me?.isSuperadmin));
   return (
     <RequireRole role="breeder">
       <AppShell label="Administrare" items={items} rootPath="/admin">

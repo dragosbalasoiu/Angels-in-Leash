@@ -4,9 +4,19 @@ import { useCallback, useMemo } from "react";
 import { api } from "@/convex/_generated/api.js";
 import type { AuthUser } from "@/components/providers/auth.tsx";
 
+const IS_DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
+
+function useOptionalSignOut() {
+  if (IS_DEMO_MODE) {
+    return async () => {};
+  }
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  return useAuthActions().signOut;
+}
+
 export function useAuth() {
   const { isAuthenticated, isLoading } = useConvexAuth();
-  const { signOut: convexSignOut } = useAuthActions();
+  const convexSignOut = useOptionalSignOut();
   const me = useQuery(api.users.me, isAuthenticated ? {} : "skip");
 
   const user: AuthUser | null = useMemo(() => {

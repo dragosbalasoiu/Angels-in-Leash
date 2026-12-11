@@ -1,6 +1,6 @@
 import { useOauth, useSignInWithGoogle } from "@convex-dev/auth/methods/google/react";
 import { useAuthActions } from "@convex-dev/auth/react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
 import { useAction, useConvex, useConvexAuth, useMutation } from "convex/react";
 import { ArrowLeft, Loader2, Mail, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -74,8 +74,17 @@ export const Route = createFileRoute("/auth/sign-in")({
   validateSearch: (search: Record<string, unknown>) => ({
     returnTo: typeof search.returnTo === "string" ? search.returnTo : undefined,
   }),
-  component: SignInPage,
+  component: SignInRoute,
 });
+
+const IS_DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
+
+function SignInRoute() {
+  if (IS_DEMO_MODE) {
+    return <Navigate to="/admin" replace />;
+  }
+  return <SignInPage />;
+}
 
 function GoogleIcon() {
   return (
@@ -123,7 +132,7 @@ function SignInPage() {
   const redirectAfterAuth = async () => {
     const me = await convex.query(api.users.me, {});
     const safeReturn = resolveReturnTo(returnTo);
-    const target = safeReturn ?? (me?.role === "breeder" ? "/admin" : "/portal");
+    const target = safeReturn ?? (me?.role === "breeder" || me?.isSuperadmin ? "/admin" : "/portal");
     await navigate({ to: target as "/" });
   };
 

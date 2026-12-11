@@ -32,12 +32,14 @@ function Gate({
   );
 }
 
-/** Protects the portal (any signed-in user) and admin (breeder only). */
+/** Protects the portal (any signed-in user), admin (breeder/superadmin), and superadmin-only routes. */
 export default function RequireRole({
   role,
+  superadminOnly,
   children,
 }: {
   role?: Role;
+  superadminOnly?: boolean;
   children: ReactNode;
 }) {
   const { user } = useAuth();
@@ -57,7 +59,7 @@ export default function RequireRole({
       />
     );
   }
-  if (!role || role === "owner") return children;
+  if (!superadminOnly && (!role || role === "owner")) return children;
   if (loading) {
     return (
       <div className="flex min-h-screen">
@@ -69,12 +71,40 @@ export default function RequireRole({
       </div>
     );
   }
-  if (me?.role !== role) {
+  if (superadminOnly && !me?.isSuperadmin) {
+    return (
+      <Gate
+        icon={Lock}
+        title="Acces restricționat"
+        body="Această pagină este disponibilă doar superadminului platformei."
+        action={
+          <Button render={<Link to="/admin" />} nativeButton={false}>
+            Înapoi la dashboard
+          </Button>
+        }
+      />
+    );
+  }
+  if (role === "breeder" && me?.role !== "breeder" && !me?.isSuperadmin) {
     return (
       <Gate
         icon={Lock}
         title="Acces restricționat"
         body="Panoul de administrare este disponibil doar crescătorului."
+        action={
+          <Button render={<Link to="/portal" />} nativeButton={false}>
+            Mergi la contul meu
+          </Button>
+        }
+      />
+    );
+  }
+  if (role && role !== "breeder" && me?.role !== role) {
+    return (
+      <Gate
+        icon={Lock}
+        title="Acces restricționat"
+        body="Nu ai acces la această secțiune."
         action={
           <Button render={<Link to="/portal" />} nativeButton={false}>
             Mergi la contul meu

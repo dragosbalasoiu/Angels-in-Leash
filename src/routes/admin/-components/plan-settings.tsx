@@ -63,7 +63,7 @@ export default function PlanSettings({
     <div className="space-y-4">
       <SettingsCard
         title="Pachet activ"
-        description="Control temporar pentru testarea pachetelor Starter vs Pro vs Bespoke (va fi mutat la Superadmin în Faza C)."
+        description="Configurează pachetul activ (Starter / Pro / Bespoke) și limita de rase pentru această instalare."
       >
         <div className="grid gap-3 sm:grid-cols-3">
           {PLAN_KEYS.map((key) => {

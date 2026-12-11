@@ -1,13 +1,13 @@
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const npx = process.platform === "win32" ? "npx.cmd" : "npx";
-const prodFlag = process.argv.includes("--prod") ? " --prod" : "";
+const convexCli = resolve("node_modules", "convex", "bin", "main.js");
+const isProd = process.argv.includes("--prod");
 
 function runConvex(fn, args = {}) {
-  const json = JSON.stringify(args);
-  const out = execSync(`${npx} convex run${prodFlag} ${fn} '${json}'`, {
+  const cliArgs = ["run", ...(isProd ? ["--prod"] : []), fn, JSON.stringify(args)];
+  const out = execFileSync(process.execPath, [convexCli, ...cliArgs], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "inherit"],
   }).trim();

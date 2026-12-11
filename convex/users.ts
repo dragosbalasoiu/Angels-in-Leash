@@ -2,7 +2,7 @@ import { vGoogleProfile } from "@convex-dev/auth/methods/google/server";
 import { ConvexError, v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
-import { getViewer } from "./lib/auth";
+import { getViewer, isSuperadmin, isSuperadminEmail } from "./lib/auth";
 
 // Imported accounts carry this prefix until their owner signs in with the same email.
 const IMPORT_PREFIX = "import|";
@@ -29,12 +29,13 @@ async function resolveOrCreateVerifiedEmailUser(
     .query("users")
     .withIndex("by_role", (q) => q.eq("role", "breeder"))
     .first();
+  const initialRole = isSuperadminEmail(email) || existingBreeder ? "owner" : "breeder";
   return await ctx.db.insert("users", {
     email,
     name: params.name?.trim() || undefined,
     image: params.image,
     emailVerificationTime: Date.now(),
-    role: existingBreeder ? "owner" : "breeder",
+    role: initialRole,
   });
 }
 
@@ -108,7 +109,7 @@ export const updateCurrentUser = mutation({
           .query("users")
           .withIndex("by_role", (q) => q.eq("role", "breeder"))
           .first();
-        patch.role = existingBreeder ? "owner" : "breeder";
+        patch.role = isSuperadminEmail(viewer.email) || existingBreeder ? "owner" : "breeder";
       }
 
       if (Object.keys(patch).length > 0) {
@@ -145,7 +146,7 @@ export const updateCurrentUser = mutation({
       name: args.name?.trim() ?? identity.name,
       email,
       tokenIdentifier: identity.tokenIdentifier,
-      role: existingBreeder ? "owner" : "breeder",
+      role: isSuperadminEmail(email) || existingBreeder ? "owner" : "breeder",
     });
   },
 });
@@ -183,6 +184,7 @@ export const me = query({
       name: user.name ?? null,
       email: user.email ?? null,
       role: user.role ?? "owner",
+      isSuperadmin: isSuperadmin(user),
     };
   },
 });

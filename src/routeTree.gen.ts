@@ -36,6 +36,7 @@ import { Route as AdminNotificariRouteImport } from './routes/admin/notificari'
 import { Route as AdminProprietariRouteImport } from './routes/admin/proprietari'
 import { Route as AdminRecenziiRouteImport } from './routes/admin/recenzii'
 import { Route as AdminSetariRouteImport } from './routes/admin/setari'
+import { Route as AdminSuperadminRouteImport } from './routes/admin/superadmin'
 import { Route as AdminTemperamentRouteImport } from './routes/admin/temperament'
 import { Route as AdminTraduceriRouteImport } from './routes/admin/traduceri'
 import { Route as AuthSignInRouteImport } from './routes/auth/sign-in'
@@ -202,6 +203,11 @@ const AdminRecenziiRoute = AdminRecenziiRouteImport.update({
 const AdminSetariRoute = AdminSetariRouteImport.update({
   id: '/setari',
   path: '/setari',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSuperadminRoute = AdminSuperadminRouteImport.update({
+  id: '/superadmin',
+  path: '/superadmin',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminTemperamentRoute = AdminTemperamentRouteImport.update({
@@ -386,6 +392,7 @@ export interface FileRoutesByFullPath {
   '/admin/proprietari': typeof AdminProprietariRoute
   '/admin/recenzii': typeof AdminRecenziiRoute
   '/admin/setari': typeof AdminSetariRoute
+  '/admin/superadmin': typeof AdminSuperadminRoute
   '/admin/temperament': typeof AdminTemperamentRoute
   '/admin/traduceri': typeof AdminTraduceriRoute
   '/auth/sign-in': typeof AuthSignInRoute
@@ -442,6 +449,7 @@ export interface FileRoutesByTo {
   '/admin/proprietari': typeof AdminProprietariRoute
   '/admin/recenzii': typeof AdminRecenziiRoute
   '/admin/setari': typeof AdminSetariRoute
+  '/admin/superadmin': typeof AdminSuperadminRoute
   '/admin/temperament': typeof AdminTemperamentRoute
   '/admin/traduceri': typeof AdminTraduceriRoute
   '/auth/sign-in': typeof AuthSignInRoute
@@ -503,6 +511,7 @@ export interface FileRoutesById {
   '/admin/proprietari': typeof AdminProprietariRoute
   '/admin/recenzii': typeof AdminRecenziiRoute
   '/admin/setari': typeof AdminSetariRoute
+  '/admin/superadmin': typeof AdminSuperadminRoute
   '/admin/temperament': typeof AdminTemperamentRoute
   '/admin/traduceri': typeof AdminTraduceriRoute
   '/auth/sign-in': typeof AuthSignInRoute
@@ -565,6 +574,7 @@ export interface FileRouteTypes {
     | '/admin/proprietari'
     | '/admin/recenzii'
     | '/admin/setari'
+    | '/admin/superadmin'
     | '/admin/temperament'
     | '/admin/traduceri'
     | '/auth/sign-in'
@@ -621,6 +631,7 @@ export interface FileRouteTypes {
     | '/admin/proprietari'
     | '/admin/recenzii'
     | '/admin/setari'
+    | '/admin/superadmin'
     | '/admin/temperament'
     | '/admin/traduceri'
     | '/auth/sign-in'
@@ -681,6 +692,7 @@ export interface FileRouteTypes {
     | '/admin/proprietari'
     | '/admin/recenzii'
     | '/admin/setari'
+    | '/admin/superadmin'
     | '/admin/temperament'
     | '/admin/traduceri'
     | '/auth/sign-in'
@@ -915,6 +927,13 @@ declare module '@tanstack/react-router' {
       path: '/setari'
       fullPath: '/admin/setari'
       preLoaderRoute: typeof AdminSetariRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/superadmin': {
+      id: '/admin/superadmin'
+      path: '/superadmin'
+      fullPath: '/admin/superadmin'
+      preLoaderRoute: typeof AdminSuperadminRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/temperament': {
@@ -1194,6 +1213,7 @@ interface AdminRouteChildren {
   AdminProprietariRoute: typeof AdminProprietariRoute
   AdminRecenziiRoute: typeof AdminRecenziiRoute
   AdminSetariRoute: typeof AdminSetariRoute
+  AdminSuperadminRoute: typeof AdminSuperadminRoute
   AdminTemperamentRoute: typeof AdminTemperamentRoute
   AdminTraduceriRoute: typeof AdminTraduceriRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -1226,6 +1246,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminProprietariRoute: AdminProprietariRoute,
   AdminRecenziiRoute: AdminRecenziiRoute,
   AdminSetariRoute: AdminSetariRoute,
+  AdminSuperadminRoute: AdminSuperadminRoute,
   AdminTemperamentRoute: AdminTemperamentRoute,
   AdminTraduceriRoute: AdminTraduceriRoute,
   AdminIndexRoute: AdminIndexRoute,

@@ -7,6 +7,7 @@ export type NavItem = {
   to: FileRouteTypes["to"];
   params?: Record<string, string>;
   feature?: FeatureKey;
+  superadminOnly?: boolean;
 };
 
 type Site = {
@@ -38,21 +39,23 @@ export const site: Site = {
     { label: "Contracte", to: "/admin/contracte", feature: "contracts" },
     { label: "Finanțe", to: "/admin/finante", feature: "finance" },
     { label: "Proprietari", to: "/admin/proprietari", feature: "ownerPortal" },
-    { label: "Galerie", to: "/admin/galerie" },
-    { label: "Apariții media", to: "/admin/aparitii-media" },
+    { label: "Galerie", to: "/admin/galerie", feature: "gallery" },
+    { label: "Apariții media", to: "/admin/aparitii-media", feature: "mediaAppearances" },
     { label: "Ghiduri", to: "/admin/ghiduri", feature: "blog" },
-    { label: "Pagini", to: "/admin/pagini" },
-    { label: "Recenzii", to: "/admin/recenzii" },
+    { label: "Pagini", to: "/admin/pagini", feature: "customPages" },
+    { label: "Recenzii", to: "/admin/recenzii", feature: "reviews" },
     { label: "Mesaje", to: "/admin/mesaje" },
     { label: "Notificări", to: "/admin/notificari", feature: "notifications" },
     { label: "Traduceri", to: "/admin/traduceri", feature: "translations" },
     { label: "Setări", to: "/admin/setari" },
     { label: "Cont", to: "/admin/cont" },
+    { label: "Superadmin", to: "/admin/superadmin", superadminOnly: true },
   ],
 };
 
-export function filterNavByFeatures(items: NavItem[], features: KennelFeatures): NavItem[] {
-  return items.filter((item) => !item.feature || features[item.feature]);
+export function filterNavByFeatures(items: NavItem[], features: KennelFeatures, isSuperadmin = false): NavItem[] {
+  const allowSuperadmin = isSuperadmin && import.meta.env.VITE_DEMO_MODE !== "true";
+  return items.filter((item) => (!item.feature || features[item.feature]) && (!item.superadminOnly || allowSuperadmin));
 }
 
 export function buildPublicNav(
@@ -88,7 +91,7 @@ export function buildPublicNav(
       feature: "waitlist",
     },
     { label: ro ? "Ghiduri" : "Guides", to: "/ghiduri", feature: "blog" },
-    { label: ro ? "Apariții media" : "Media", to: "/aparitii-media" },
+    { label: ro ? "Apariții media" : "Media", to: "/aparitii-media", feature: "mediaAppearances" },
     { label: "Contact", to: "/contact" },
   ];
   return filterNavByFeatures(items, features);

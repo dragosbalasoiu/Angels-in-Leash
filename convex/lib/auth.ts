@@ -43,9 +43,37 @@ export async function requireUser(ctx: Ctx): Promise<Doc<"users">> {
   return user;
 }
 
+export function parseSuperadminEmails(): string[] {
+  return (process.env.SUPERADMIN_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function isSuperadminEmail(email: string | null | undefined): boolean {
+  const clean = email?.trim().toLowerCase();
+  if (!clean) return false;
+  return parseSuperadminEmails().includes(clean);
+}
+
+export function isSuperadmin(user: Doc<"users"> | null): boolean {
+  return Boolean(user && isSuperadminEmail(user.email));
+}
+
+export async function requireSuperadmin(ctx: Ctx): Promise<Doc<"users">> {
+  const user = await requireUser(ctx);
+  if (!isSuperadmin(user)) {
+    throw new ConvexError({
+      code: "FORBIDDEN",
+      message: "Doar superadminul platformei are acces.",
+    });
+  }
+  return user;
+}
+
 export async function requireBreeder(ctx: Ctx): Promise<Doc<"users">> {
   const user = await requireUser(ctx);
-  if (user.role !== "breeder") {
+  if (user.role !== "breeder" && !isSuperadmin(user)) {
     throw new ConvexError({
       code: "FORBIDDEN",
       message: "Doar crescătorul are acces.",
@@ -55,5 +83,5 @@ export async function requireBreeder(ctx: Ctx): Promise<Doc<"users">> {
 }
 
 export function isBreeder(user: Doc<"users"> | null): boolean {
-  return user?.role === "breeder";
+  return user?.role === "breeder" || isSuperadmin(user);
 }

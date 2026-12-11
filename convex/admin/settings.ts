@@ -1,7 +1,7 @@
 import { ConvexError, v } from "convex/values";
 import type { Id } from "../_generated/dataModel";
 import { mutation, query } from "../_generated/server";
-import { requireBreeder } from "../lib/auth";
+import { isSuperadmin, requireBreeder } from "../lib/auth";
 import { queueTranslation } from "../lib/translations";
 import { notFound, optionalText, requireText } from "../lib/validate";
 import { isFeatureKey, planV, resolveKennelConfig } from "../shared/features";
@@ -114,7 +114,10 @@ const imageSlotV = v.union(v.literal("logo"), v.literal("favicon"), v.literal("c
 export const setImage = mutation({
   args: { slot: imageSlotV, image: v.union(v.id("_storage"), v.null()) },
   handler: async (ctx, args) => {
-    await requireBreeder(ctx);
+    const viewer = await requireBreeder(ctx);
+    if (viewer.tokenIdentifier === "demo|breeder") {
+      throw new ConvexError({ code: "FORBIDDEN", message: "Gestionarea administratorilor este dezactivată în modul demo." });
+    }
     const kennel = await ctx.db.query("kennel").first();
     if (!kennel) bad("Salvează mai întâi numele canisei.");
     const previous: Id<"_storage"> | undefined = kennel[args.slot];
@@ -127,7 +130,10 @@ export const setImage = mutation({
 export const saveTheme = mutation({
   args: { theme: kennelThemeV },
   handler: async (ctx, args) => {
-    await requireBreeder(ctx);
+    const viewer = await requireBreeder(ctx);
+    if (viewer.tokenIdentifier === "demo|breeder") {
+      throw new ConvexError({ code: "FORBIDDEN", message: "Gestionarea administratorilor este dezactivată în modul demo." });
+    }
     const kennel = await ctx.db.query("kennel").first();
     if (!kennel) bad("Salvează mai întâi numele canisei.");
     const colors = [args.theme.primary, args.theme.accent, args.theme.background, args.theme.foreground];
@@ -141,7 +147,7 @@ export const saveTheme = mutation({
   },
 });
 
-/** Plan & feature flags configurator; locked in production unless ALLOW_BREEDER_PLAN_EDIT=true. */
+/** Plan & feature flags configurator; restricted to platform superadmins unless ALLOW_BREEDER_PLAN_EDIT=true. */
 export const savePlanConfig = mutation({
   args: {
     plan: planV,
@@ -149,11 +155,11 @@ export const savePlanConfig = mutation({
     features: v.record(v.string(), v.boolean()),
   },
   handler: async (ctx, args) => {
-    await requireBreeder(ctx);
-    if (process.env.ALLOW_BREEDER_PLAN_EDIT !== "true") {
+    const viewer = await requireBreeder(ctx);
+    if (!isSuperadmin(viewer) && process.env.ALLOW_BREEDER_PLAN_EDIT !== "true") {
       throw new ConvexError({
         code: "FORBIDDEN",
-        message: "Pachetul și modulele sunt administrate de operatorul platformei.",
+        message: "Pachetul și modulele sunt administrate de superadminul platformei.",
       });
     }
     const kennel = await ctx.db.query("kennel").first();
@@ -180,6 +186,7 @@ export const listAdmins = query({
   args: {},
   handler: async (ctx) => {
     const viewer = await requireBreeder(ctx);
+    if (viewer.tokenIdentifier === "demo|breeder") return [];
     const admins = await ctx.db
       .query("users")
       .withIndex("by_role", (q) => q.eq("role", "breeder"))
@@ -204,7 +211,10 @@ export const promoteToAdmin = mutation({
     name: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    await requireBreeder(ctx);
+    const viewer = await requireBreeder(ctx);
+    if (viewer.tokenIdentifier === "demo|breeder") {
+      throw new ConvexError({ code: "FORBIDDEN", message: "Gestionarea administratorilor este dezactivată în modul demo." });
+    }
     if (args.userId) {
       const user = await ctx.db.get("users", args.userId);
       if (!user) notFound("Utilizatorul");
@@ -241,6 +251,9 @@ export const demoteAdmin = mutation({
   args: { userId: v.id("users") },
   handler: async (ctx, args) => {
     const viewer = await requireBreeder(ctx);
+    if (viewer.tokenIdentifier === "demo|breeder") {
+      throw new ConvexError({ code: "FORBIDDEN", message: "Gestionarea administratorilor este dezactivată în modul demo." });
+    }
     if (args.userId === viewer._id) {
       throw new ConvexError({ code: "CONFLICT", message: "Nu îți poți retrage propriul rol de admin." });
     }

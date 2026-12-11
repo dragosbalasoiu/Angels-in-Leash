@@ -19,8 +19,10 @@ export const list = query({
     const viewer = await getViewer(ctx);
     if (!viewer) return [];
     const dogs = await ctx.db.query("dogs").withIndex("by_owner", (q) => q.eq("owner", viewer._id)).take(30);
+    const allowExternal = await hasFeature(ctx, "externalPets");
+    const visibleDogs = allowExternal ? dogs : dogs.filter((d) => d.kind !== "extern");
     return await Promise.all(
-      dogs.map(async (dog) => {
+      visibleDogs.map(async (dog) => {
         const events = await ctx.db
           .query("healthEvents")
           .withIndex("by_dog_and_date", (q) => q.eq("dog", dog._id))
@@ -96,6 +98,7 @@ export const createExternal = mutation({
   args: externalPetFields,
   handler: async (ctx, args) => {
     await requireFeature(ctx, "ownerPortal");
+    await requireFeature(ctx, "externalPets");
     const viewer = await requireUser(ctx);
     const existing = await ctx.db
       .query("dogs")
@@ -126,6 +129,7 @@ export const createExternal = mutation({
 export const updateExternal = mutation({
   args: { dogId: v.id("dogs"), ...externalPetFields },
   handler: async (ctx, { dogId, ...rest }) => {
+    await requireFeature(ctx, "externalPets");
     const { dog } = await requireOwnDog(ctx, dogId);
     if (dog.kind !== "extern") {
       throw new ConvexError({ code: "FORBIDDEN", message: "Doar animalele adăugate de tine pot fi modificate aici." });
@@ -138,6 +142,7 @@ export const updateExternal = mutation({
 export const removeExternal = mutation({
   args: { dogId: v.id("dogs") },
   handler: async (ctx, args) => {
+    await requireFeature(ctx, "externalPets");
     const { dog } = await requireOwnDog(ctx, args.dogId);
     if (dog.kind !== "extern") {
       throw new ConvexError({ code: "FORBIDDEN", message: "Nu poți șterge un câine al canisei." });

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty.tsx";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { dogDisplayName } from "@/lib/dog-name.ts";
+import { useKennel } from "@/hooks/use-kennel.ts";
 import { ageLabel, formatDate, relativeDays, todayIso } from "@/lib/format.ts";
 import { HEALTH_TYPE_LABEL, SEX_LABEL } from "@/lib/labels.ts";
 import ExternalPetDialog from "./-components/external-pet-dialog.tsx";
@@ -30,6 +31,7 @@ function ListSkeleton() {
 }
 
 function MyDogs() {
+  const kennel = useKennel();
   const dogs = useQuery(api.portal.dogs.list);
   const [adding, setAdding] = useState(false);
   const today = todayIso();
@@ -60,7 +62,7 @@ function MyDogs() {
   const hasKennelDog = dogs.some((d) => d.kind !== "extern");
   return (
     <div className="space-y-4">
-      {hasKennelDog ? (
+      {hasKennelDog && kennel.features.externalPets ? (
         <div className="flex justify-end">
           <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>
             <Plus aria-hidden />
@@ -111,7 +113,7 @@ function MyDogs() {
           </Link>
         ))}
       </div>
-      {adding ? <ExternalPetDialog open={adding} onOpenChange={setAdding} /> : null}
+      {adding && kennel.features.externalPets ? <ExternalPetDialog open={adding} onOpenChange={setAdding} /> : null}
     </div>
   );
 }

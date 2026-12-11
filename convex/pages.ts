@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { query, type QueryCtx } from "./_generated/server";
 import { imageUrls } from "./admin/pages";
+import { hasFeature } from "./lib/features";
 import { translator, type Translator } from "./lib/translations";
 import { translateBlock } from "./shared/pageBlocks";
 import type { PageSeo } from "./shared/seo";
@@ -20,6 +21,7 @@ export async function publicSeo(ctx: QueryCtx, seo: PageSeo | undefined, t: Tran
 export const bySlug = query({
   args: { slug: v.string(), locale: v.optional(localeV) },
   handler: async (ctx, args) => {
+    if (!(await hasFeature(ctx, "customPages"))) return null;
     const page = await ctx.db
       .query("pages")
       .withIndex("by_slug", (q) => q.eq("slug", args.slug))
@@ -43,6 +45,7 @@ export const bySlug = query({
 export const navLinks = query({
   args: { locale: v.optional(localeV) },
   handler: async (ctx, args) => {
+    if (!(await hasFeature(ctx, "customPages"))) return [];
     const pages = await ctx.db
       .query("pages")
       .withIndex("by_showInNav_and_status", (q) => q.eq("showInNav", true).eq("status", "publicat"))

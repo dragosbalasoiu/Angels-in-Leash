@@ -7,6 +7,7 @@ import { MediaGrid } from "@/components/media/media-card.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty.tsx";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
+import { useKennel } from "@/hooks/use-kennel.ts";
 import { useLocale, useT } from "@/hooks/use-locale.ts";
 import type { Locale } from "@/lib/i18n/locale.ts";
 import { pageHead, resolveHead } from "@/lib/seo-head.ts";
@@ -59,7 +60,9 @@ function Pending() {
 function MediaPage() {
   const locale = useLocale();
   const t = useT(TEXT);
+  const { features } = useKennel();
   const { data: items } = useSuspenseQuery(mediaQuery(locale));
+  const visibleItems = features.mediaAppearances ? items : [];
 
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-12 sm:px-6">
@@ -68,7 +71,7 @@ function MediaPage() {
         <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{t.title}</h1>
         <p className="text-muted-foreground text-pretty">{t.intro}</p>
       </header>
-      {items.length === 0 ? (
+      {visibleItems.length === 0 ? (
         <Empty className="mx-auto max-w-lg border">
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -84,7 +87,7 @@ function MediaPage() {
           </EmptyContent>
         </Empty>
       ) : (
-        <MediaGrid items={items} locale={locale} />
+        <MediaGrid items={visibleItems} locale={locale} />
       )}
     </div>
   );

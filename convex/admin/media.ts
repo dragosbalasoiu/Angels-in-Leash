@@ -1,6 +1,7 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "../_generated/server";
 import { requireBreeder } from "../lib/auth";
+import { requireFeature } from "../lib/features";
 import { deleteTranslations, queueTranslation } from "../lib/translations";
 import { notFound, optionalText, requireText } from "../lib/validate";
 
@@ -22,6 +23,7 @@ export const list = query({
   args: {},
   handler: async (ctx) => {
     await requireBreeder(ctx);
+    await requireFeature(ctx, "mediaAppearances");
     const rows = await ctx.db
       .query("mediaAppearances")
       .withIndex("by_addedAt")
@@ -73,6 +75,7 @@ export const create = mutation({
   args: mediaArgs,
   handler: async (ctx, args) => {
     await requireBreeder(ctx);
+    await requireFeature(ctx, "mediaAppearances");
     const id = await ctx.db.insert("mediaAppearances", {
       ...clean(args),
       image: args.image,
@@ -87,6 +90,7 @@ export const update = mutation({
   args: { id: v.id("mediaAppearances"), ...mediaArgs },
   handler: async (ctx, { id, ...rest }) => {
     await requireBreeder(ctx);
+    await requireFeature(ctx, "mediaAppearances");
     const existing = await ctx.db.get("mediaAppearances", id);
     if (!existing) notFound("Apariția media");
     if (existing.image && existing.image !== rest.image) {
@@ -105,6 +109,7 @@ export const setPublic = mutation({
   args: { id: v.id("mediaAppearances"), isPublic: v.boolean() },
   handler: async (ctx, args) => {
     await requireBreeder(ctx);
+    await requireFeature(ctx, "mediaAppearances");
     if (!(await ctx.db.get("mediaAppearances", args.id))) notFound("Apariția media");
     await ctx.db.patch("mediaAppearances", args.id, { isPublic: args.isPublic });
     return null;
@@ -115,6 +120,7 @@ export const setHighlight = mutation({
   args: { id: v.id("mediaAppearances"), isHighlight: v.boolean() },
   handler: async (ctx, args) => {
     await requireBreeder(ctx);
+    await requireFeature(ctx, "mediaAppearances");
     if (!(await ctx.db.get("mediaAppearances", args.id))) notFound("Apariția media");
     await ctx.db.patch("mediaAppearances", args.id, { isHighlight: args.isHighlight });
     return null;
@@ -125,6 +131,7 @@ export const remove = mutation({
   args: { id: v.id("mediaAppearances") },
   handler: async (ctx, args) => {
     await requireBreeder(ctx);
+    await requireFeature(ctx, "mediaAppearances");
     const existing = await ctx.db.get("mediaAppearances", args.id);
     if (!existing) notFound("Apariția media");
     if (existing.image) await ctx.storage.delete(existing.image);

@@ -3,6 +3,7 @@ import type { Doc } from "./_generated/dataModel";
 import { internalMutation, query, type QueryCtx } from "./_generated/server";
 import { uniqueDogSlug, uniqueLitterSlug } from "./lib/slugs";
 import { translator } from "./lib/translations";
+import { hasFeature } from "./lib/features";
 import { litterAvailability } from "./shared/availability";
 import { localeV } from "./shared/validators";
 
@@ -152,6 +153,7 @@ export const currentLitters = query({
 export const gallery = query({
   args: { locale: v.optional(localeV) },
   handler: async (ctx, args) => {
+    if (!(await hasFeature(ctx, "gallery"))) return [];
     const photos = await ctx.db
       .query("galleryPhotos")
       .withIndex("by_addedAt")
@@ -180,6 +182,7 @@ export const gallery = query({
 export const reviews = query({
   args: { locale: v.optional(localeV) },
   handler: async (ctx, args) => {
+    if (!(await hasFeature(ctx, "reviews"))) return [];
     const rows = await ctx.db
       .query("reviews")
       .withIndex("by_isPublic", (q) => q.eq("isPublic", true))
@@ -204,6 +207,7 @@ export const reviews = query({
 export const media = query({
   args: { locale: v.optional(localeV), highlightsOnly: v.optional(v.boolean()) },
   handler: async (ctx, args) => {
+    if (!(await hasFeature(ctx, "mediaAppearances"))) return [];
     const rows = await ctx.db
       .query("mediaAppearances")
       .withIndex("by_isPublic_and_addedAt", (q) => q.eq("isPublic", true))

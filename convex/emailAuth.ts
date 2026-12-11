@@ -83,6 +83,7 @@ export const requestEmailCode = action({
     const candidates =
       primaryFrom !== defaultFrom ? [primaryFrom, defaultFrom] : [primaryFrom];
     const isProductionCloud = Boolean(process.env.CONVEX_CLOUD_URL);
+    const allowDevOtp = !isProductionCloud || process.env.ALLOW_DEV_OTP === "true";
 
     if (apiKey) {
       const subject = `${code} — Codul tău de acces ${kennelName}`;
@@ -119,7 +120,7 @@ export const requestEmailCode = action({
       }
     }
 
-    if (!isProductionCloud) {
+    if (allowDevOtp) {
       return { ok: true, emailed: false, devCode: code };
     }
 

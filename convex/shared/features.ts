@@ -20,6 +20,11 @@ export const FEATURE_KEYS = [
   "notifications",
   "blog",
   "translations",
+  "mediaAppearances",
+  "externalPets",
+  "gallery",
+  "reviews",
+  "customPages",
 ] as const;
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
 export type KennelFeatures = Record<FeatureKey, boolean>;
@@ -72,6 +77,26 @@ export const FEATURE_META: Record<
     label: "Traduceri RO → EN",
     description: "Traducere automată și editare manuală pentru versiunea în engleză.",
   },
+  mediaAppearances: {
+    label: "Apariții media",
+    description: "Secțiune publică și administrare interviuri, articole și apariții în presă.",
+  },
+  externalPets: {
+    label: "Animale proprii în portal",
+    description: "Permite proprietarilor să adauge și alte animale personale în portalul lor.",
+  },
+  gallery: {
+    label: "Galerie foto",
+    description: "Galerie foto publică (canisă și proprietari) și administrare imagini.",
+  },
+  reviews: {
+    label: "Recenzii",
+    description: "Recenzii și testimoniale ale familiilor pe site-ul public.",
+  },
+  customPages: {
+    label: "Pagini personalizate",
+    description: "Editor de pagini personalizate (/p/...) și linkuri custom în meniu.",
+  },
 };
 
 const ALL_PRO_FEATURES: KennelFeatures = {
@@ -86,6 +111,11 @@ const ALL_PRO_FEATURES: KennelFeatures = {
   notifications: true,
   blog: true,
   translations: true,
+  mediaAppearances: true,
+  externalPets: true,
+  gallery: true,
+  reviews: true,
+  customPages: true,
 };
 
 const STARTER_FEATURES: KennelFeatures = {
@@ -100,6 +130,11 @@ const STARTER_FEATURES: KennelFeatures = {
   notifications: false,
   blog: false,
   translations: true,
+  mediaAppearances: true,
+  externalPets: false,
+  gallery: true,
+  reviews: true,
+  customPages: false,
 };
 
 export const PLAN_CONFIG: Record<

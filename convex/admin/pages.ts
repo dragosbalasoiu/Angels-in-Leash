@@ -2,6 +2,7 @@ import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { requireBreeder } from "../lib/auth";
+import { requireFeature } from "../lib/features";
 import { cleanPageSeo, dropSeoImage } from "../lib/seo";
 import { deleteTranslations, queueTranslation } from "../lib/translations";
 import { notFound, optionalText, requireText } from "../lib/validate";
@@ -25,6 +26,7 @@ export const list = query({
   args: {},
   handler: async (ctx) => {
     await requireBreeder(ctx);
+    await requireFeature(ctx, "customPages");
     const pages = await ctx.db.query("pages").withIndex("by_updatedAt").order("desc").take(200);
     return pages.map((p) => ({
       _id: p._id,
@@ -44,6 +46,7 @@ export const get = query({
   args: { id: v.string() },
   handler: async (ctx, args) => {
     await requireBreeder(ctx);
+    await requireFeature(ctx, "customPages");
     const id = ctx.db.normalizeId("pages", args.id);
     const page = id ? await ctx.db.get("pages", id) : null;
     if (!page) return null;
@@ -63,6 +66,7 @@ export const imageUrl = mutation({
   args: { storageId: v.id("_storage") },
   handler: async (ctx, args) => {
     await requireBreeder(ctx);
+    await requireFeature(ctx, "customPages");
     const url = await ctx.storage.getUrl(args.storageId);
     if (!url) throw new ConvexError({ code: "NOT_FOUND", message: "Imaginea nu a fost găsită." });
     return url;
@@ -84,6 +88,7 @@ export const create = mutation({
   args: { title: v.string() },
   handler: async (ctx, args) => {
     await requireBreeder(ctx);
+    await requireFeature(ctx, "customPages");
     const title = requireText(args.title, "Titlul", 120);
     return await ctx.db.insert("pages", {
       slug: await uniqueSlug(ctx, title),
@@ -117,6 +122,7 @@ export const save = mutation({
   },
   handler: async (ctx, { id, ...args }) => {
     await requireBreeder(ctx);
+    await requireFeature(ctx, "customPages");
     const page = await ctx.db.get("pages", id);
     if (!page) notFound("Pagina");
     const problem = validateBlocks(args.blocks);
@@ -152,6 +158,7 @@ export const remove = mutation({
   args: { id: v.id("pages") },
   handler: async (ctx, args) => {
     await requireBreeder(ctx);
+    await requireFeature(ctx, "customPages");
     const page = await ctx.db.get("pages", args.id);
     if (!page) notFound("Pagina");
     if (page.systemKey) {
@@ -225,6 +232,7 @@ export const openSystem = mutation({
   args: { key: systemPageKeyV },
   handler: async (ctx, args) => {
     await requireBreeder(ctx);
+    await requireFeature(ctx, "customPages");
     const existing = await ctx.db
       .query("pages")
       .withIndex("by_systemKey", (q) => q.eq("systemKey", args.key))
@@ -238,6 +246,7 @@ export const resetSystem = mutation({
   args: { id: v.id("pages") },
   handler: async (ctx, args) => {
     await requireBreeder(ctx);
+    await requireFeature(ctx, "customPages");
     const page = await ctx.db.get("pages", args.id);
     if (!page) notFound("Pagina");
     if (!page.systemKey || page.systemKey === "about") {
