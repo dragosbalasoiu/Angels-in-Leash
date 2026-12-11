@@ -1,0 +1,38 @@
+name: Convex Production Backup
+
+on:
+  schedule:
+    # Daily at 01:00 UTC (03:00 / 04:00 Europe/Bucharest)
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set backup filename
+        id: meta
+        run: echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
+      - name: Export Convex production snapshot
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+        run: npx --yes convex export --include-file-storage --path "convex-prod-${{ steps.meta.outputs.date }}.zip"
+
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: convex-prod-backup-${{ steps.meta.outputs.date }}-${{ github.run_number }}
+          path: convex-prod-*.zip
+          retention-days: 90

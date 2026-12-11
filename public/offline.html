@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Offline</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        margin: 0;
+        background: #faf8f3;
+        color: #1f2933;
+      }
+      .container {
+        text-align: center;
+        padding: 2rem;
+      }
+      button {
+        background: #2f5d4a;
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        padding: 0.7rem 1.4rem;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Nu ai conexiune la internet</h1>
+      <p>Verifică conexiunea și încearcă din nou.</p>
+      <button onclick="window.location.reload()">Încearcă din nou</button>
+    </div>
+  </body>
+</html>
