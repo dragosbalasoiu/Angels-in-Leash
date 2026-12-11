@@ -37,7 +37,7 @@ function missingQueryFn({ queryKey }: QueryFunctionContext): never {
 
 export function getRouter() {
   const CONVEX_URL = import.meta.env.VITE_CONVEX_URL;
-  if (!CONVEX_URL) {
+  if (!IS_DEMO_MODE && !CONVEX_URL) {
     if (import.meta.env.PROD) {
       throw new Error(
         "VITE_CONVEX_URL is not set — the Convex client cannot connect.",
