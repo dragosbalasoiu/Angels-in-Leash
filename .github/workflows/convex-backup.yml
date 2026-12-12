@@ -28,7 +28,11 @@ jobs:
       - name: Export Convex production snapshot
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
-        run: npx --yes convex export --include-file-storage --path "convex-prod-${{ steps.meta.outputs.date }}.zip"
+        run: |
+          if [[ "$CONVEX_DEPLOY_KEY" == dev:* ]]; then
+            echo "::warning::CONVEX_DEPLOY_KEY points to a dev deployment. Replace it with a Production Deploy Key (prod:...) in GitHub Secrets before client go-live."
+          fi
+          npx --yes convex export --include-file-storage --path "convex-prod-${{ steps.meta.outputs.date }}.zip"
 
       - name: Upload backup artifact
         uses: actions/upload-artifact@v4
