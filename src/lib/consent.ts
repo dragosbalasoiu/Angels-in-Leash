@@ -35,12 +35,16 @@ export function loadAnalytics(gaId: string): void {
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
   document.head.appendChild(script);
-  const w = window as Window & { dataLayer?: unknown[] };
+  const w = window as Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
   w.dataLayer = w.dataLayer ?? [];
   const dataLayer = w.dataLayer;
-  function gtag(...args: unknown[]) {
-    dataLayer.push(args);
-  }
-  gtag("js", new Date());
-  gtag("config", gaId, { anonymize_ip: true });
+  w.gtag =
+    w.gtag ??
+    function gtag() {
+      // gtag.js requires the native Arguments object rather than a rest-parameter array.
+      // eslint-disable-next-line prefer-rest-params
+      dataLayer.push(arguments);
+    };
+  w.gtag("js", new Date());
+  w.gtag("config", gaId, { anonymize_ip: true });
 }
