@@ -150,7 +150,7 @@ const RESERVED_SLUGS = new Set([
   "contract",
   "rase",
   "chestionar-compatibilitate",
-  "lista-asteptare",
+  "rezervari",
   "acasa",
   "politica-confidentialitate",
   "politica-cookie",
@@ -193,7 +193,7 @@ export function newBlock(type: BlockType, id: string): PageBlock {
     case "gallery":
       return { id, type, bg: "none", align: "left", images: [] };
     case "button":
-      return { id, type, bg: "none", align: "center", label: "Rezervă un pui", href: "/lista-asteptare", style: "primary" };
+      return { id, type, bg: "none", align: "center", label: "Rezervă un pui", href: "/rezervari", style: "primary" };
     case "columns":
       return {
         id,

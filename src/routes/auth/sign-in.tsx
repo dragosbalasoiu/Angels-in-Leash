@@ -126,7 +126,6 @@ function SignInPage() {
   const [otpStep, setOtpStep] = useState<"email" | "code">("email");
   const [otpEmail, setOtpEmail] = useState("");
   const [otpCode, setOtpCode] = useState("");
-  const [devCodeHint, setDevCodeHint] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   const redirectAfterAuth = async () => {
@@ -164,11 +163,9 @@ function SignInPage() {
   const handleRequestCode = async (e: React.FormEvent) => {
     e.preventDefault();
     setPending(true);
-    setDevCodeHint(null);
     try {
-      const res = await requestEmailCode({ email: otpEmail.trim() });
+      await requestEmailCode({ email: otpEmail.trim() });
       setOtpStep("code");
-      if (res.devCode) setDevCodeHint(res.devCode);
       toast.success(locale === "en" ? "Code sent." : "Codul a fost trimis.");
     } catch (err) {
       toast.error(errorMessage(err, t.otherError));
@@ -264,11 +261,6 @@ function SignInPage() {
             <p className="text-xs text-muted-foreground">
               {t.codeSentHint} <span className="font-medium text-foreground">{otpEmail}</span>.
             </p>
-            {devCodeHint ? (
-              <p className="rounded-lg border border-dashed bg-muted/50 px-3 py-2 font-mono text-xs">
-                DEV OTP: <span className="font-semibold">{devCodeHint}</span>
-              </p>
-            ) : null}
             <div className="space-y-1.5">
               <Label htmlFor="otp-code">{t.codeLabel}</Label>
               <Input
@@ -296,7 +288,6 @@ function SignInPage() {
                 onClick={() => {
                   setOtpStep("email");
                   setOtpCode("");
-                  setDevCodeHint(null);
                 }}
                 className="text-muted-foreground hover:text-foreground hover:underline"
               >

@@ -1,6 +1,9 @@
 import { v, type Infer } from "convex/values";
 
 export const THEME_PRESETS = [
+  "royal-velvet",
+  "velvet-alabaster",
+  "velvet-gold",
   "moss-paper",
   "airy-forest",
   "slate-editorial",
@@ -8,6 +11,9 @@ export const THEME_PRESETS = [
   "custom",
 ] as const;
 export const themePresetV = v.union(
+  v.literal("royal-velvet"),
+  v.literal("velvet-alabaster"),
+  v.literal("velvet-gold"),
   v.literal("moss-paper"),
   v.literal("airy-forest"),
   v.literal("slate-editorial"),
@@ -151,6 +157,51 @@ export const THEME_PRESET_META: Record<
       footerStyle: "columns",
     },
   },
+  "velvet-gold": {
+    label: "Velvet Plum & Gold",
+    description: "Prună catifelată, auriu champagne și ivoriu cald pentru un aspect rafinat de lux.",
+    theme: {
+      primary: "#4d0a2e",
+      accent: "#f5ecde",
+      background: "#fbf9f5",
+      foreground: "#1f141b",
+      fontHeading: "playfair",
+      fontBody: "plus-jakarta",
+      radius: "soft",
+      headerStyle: "sticky",
+      footerStyle: "columns",
+    },
+  },
+  "royal-velvet": {
+    label: "Royal Velvet (Dark Luxury)",
+    description: "Fundal închis Midnight Plum, accente Metallic Gold și atmosferă de galerie privată.",
+    theme: {
+      primary: "#d4af67",
+      accent: "#2a081b",
+      background: "#190510",
+      foreground: "#f5efe6",
+      fontHeading: "playfair",
+      fontBody: "plus-jakarta",
+      radius: "soft",
+      headerStyle: "sticky",
+      footerStyle: "columns",
+    },
+  },
+  "velvet-alabaster": {
+    label: "Velvet & Alabaster (Luminos)",
+    description: "Fundal luminos Warm Alabaster, linii aurii fine și Velvet Plum folosit selectiv.",
+    theme: {
+      primary: "#4d0a2e",
+      accent: "#f3ece1",
+      background: "#fbf8f3",
+      foreground: "#1f141b",
+      fontHeading: "playfair",
+      fontBody: "plus-jakarta",
+      radius: "sharp",
+      headerStyle: "sticky",
+      footerStyle: "columns",
+    },
+  },
 };
 
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
@@ -233,6 +284,7 @@ export function themeCssVars(theme: ResolvedTheme): Record<string, string> {
   const accentFg = contrastText(theme.accent);
   const headingFont = FONT_STACK[theme.fontHeading];
   const bodyFont = FONT_STACK[theme.fontBody];
+  const darkBg = luminance(theme.background) < 0.2;
   return {
     "--radius": RADIUS_VALUE[theme.radius],
     "--primary": theme.primary,
@@ -242,14 +294,24 @@ export function themeCssVars(theme: ResolvedTheme): Record<string, string> {
     "--accent-foreground": accentFg,
     "--background": theme.background,
     "--foreground": theme.foreground,
+    "--card": darkBg ? "#240717" : "#ffffff",
     "--card-foreground": theme.foreground,
+    "--popover": darkBg ? "#240717" : "#ffffff",
     "--popover-foreground": theme.foreground,
+    "--secondary": darkBg ? "#2a081b" : "#f3ece1",
     "--secondary-foreground": theme.foreground,
+    "--muted": darkBg ? "#2a081b" : "#f3ece1",
+    "--muted-foreground": darkBg ? "#cfc4ba" : "#5e4b56",
+    "--border": darkBg ? "rgba(212, 175, 103, 0.24)" : "rgba(198, 155, 71, 0.30)",
+    "--input": darkBg ? "rgba(212, 175, 103, 0.30)" : "rgba(198, 155, 71, 0.35)",
+    "--luxury-gold": darkBg ? "#d4af67" : "#c69b47",
+    "--sidebar": darkBg ? "#14030c" : "#f7f3eb",
     "--sidebar-foreground": theme.foreground,
     "--sidebar-primary": theme.primary,
     "--sidebar-primary-foreground": primaryFg,
     "--sidebar-accent": theme.accent,
     "--sidebar-accent-foreground": accentFg,
+    "--sidebar-border": darkBg ? "rgba(212, 175, 103, 0.22)" : "rgba(198, 155, 71, 0.28)",
     "--sidebar-ring": theme.primary,
     "--chart-1": theme.primary,
     "--font-sans": bodyFont,

@@ -179,7 +179,7 @@ function GuidePage() {
               </Button>
             ) : null}
             {kennel.features.waitlist ? (
-              <Button render={<Link to="/lista-asteptare" />} nativeButton={false}>
+              <Button render={<Link to="/rezervari" />} nativeButton={false}>
                 {t.waitlistCta}
               </Button>
             ) : null}

@@ -33,6 +33,7 @@ import type * as admin_settings from "../admin/settings.js";
 import type * as admin_temperament from "../admin/temperament.js";
 import type * as admin_waitlist from "../admin/waitlist.js";
 import type * as admin_weights from "../admin/weights.js";
+import type * as angelsSeed from "../angelsSeed.js";
 import type * as auth from "../auth.js";
 import type * as blog from "../blog.js";
 import type * as breeds from "../breeds.js";
@@ -127,6 +128,7 @@ declare const fullApi: ApiFromModules<{
   "admin/temperament": typeof admin_temperament;
   "admin/waitlist": typeof admin_waitlist;
   "admin/weights": typeof admin_weights;
+  angelsSeed: typeof angelsSeed;
   auth: typeof auth;
   blog: typeof blog;
   breeds: typeof breeds;

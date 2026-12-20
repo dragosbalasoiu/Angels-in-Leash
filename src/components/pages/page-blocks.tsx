@@ -1,5 +1,5 @@
 import type { PageBlock } from "@/convex/shared/pageBlocks.ts";
-import BlockView from "@/components/pages/block-view.tsx";
+import BlockView, { SplitCoverHero } from "@/components/pages/block-view.tsx";
 import { cn } from "@/lib/utils.ts";
 
 type Props = {
@@ -13,10 +13,18 @@ type Props = {
 
 /** A public editor page with exactly one H1: its main title block, or a hidden page title when it has none. */
 export default function PageBlocks({ title, blocks, images, mainId, className }: Props) {
+  const hasSplitHero = blocks[0]?.type === "coverPhoto" && blocks[1]?.type === "hero";
+  const rest = hasSplitHero ? blocks.slice(2) : blocks;
   return (
     <div className={cn("@container", className)}>
       {mainId === null ? <h1 className="sr-only">{title}</h1> : null}
-      {blocks.map((b) => (
+      {hasSplitHero && blocks[1]?.type === "hero" ? (
+        <SplitCoverHero
+          block={blocks[1]}
+          main={mainId === undefined || mainId === blocks[1].id}
+        />
+      ) : null}
+      {rest.map((b) => (
         <BlockView key={b.id} block={b} images={images} mainId={mainId} />
       ))}
     </div>

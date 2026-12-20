@@ -1,8 +1,10 @@
 import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, Award, CalendarDays, Dog } from "lucide-react";
+import { ArrowLeft, Award, CalendarDays, Dog, ShieldCheck } from "lucide-react";
 import { api } from "@/convex/_generated/api.js";
+import GalleryGrid from "@/components/gallery/gallery-grid.tsx";
+import PedigreeBracket, { type BracketCell } from "@/components/pedigree/pedigree-bracket.tsx";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { useLocale, useT } from "@/hooks/use-locale.ts";
 import { ageLabel, formatDate } from "@/lib/format.ts";
@@ -66,6 +68,8 @@ type Text = {
   sire: string;
   dam: string;
   titles: string;
+  healthTests: string;
+  gallery: string;
   litters: string;
   pedigree: string;
 };
@@ -81,6 +85,8 @@ const TEXT: Record<Locale, Text> = {
     sire: "Tată",
     dam: "Mamă",
     titles: "Titluri și rezultate",
+    healthTests: "Teste de sănătate",
+    gallery: "Galerie foto",
     litters: "Cuiburi",
     pedigree: "Arbore genealogic",
   },
@@ -94,6 +100,8 @@ const TEXT: Record<Locale, Text> = {
     sire: "Sire",
     dam: "Dam",
     titles: "Titles & achievements",
+    healthTests: "Health tests",
+    gallery: "Photo gallery",
     litters: "Litters",
     pedigree: "Pedigree",
   },
@@ -186,6 +194,16 @@ function DogPublicPage() {
               </div>
             ) : null}
 
+            {dog.healthTests ? (
+              <div className="space-y-1.5">
+                <h2 className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+                  <ShieldCheck className="size-4 text-primary" />
+                  {t.healthTests}
+                </h2>
+                <p className="text-sm whitespace-pre-line">{dog.healthTests}</p>
+              </div>
+            ) : null}
+
             {dog.bio ? (
               <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
                 {dog.bio}
@@ -225,6 +243,42 @@ function DogPublicPage() {
             ) : null}
           </div>
         </div>
+
+        {dog.galleryUrls.length > 0 ? (
+          <section className="space-y-4 border-t pt-8">
+            <h2 className="text-xl font-medium">{t.gallery}</h2>
+            <GalleryGrid
+              photos={dog.galleryUrls.map((url, idx) => ({
+                _id: `${dog._id}-${idx}`,
+                url,
+              }))}
+            />
+          </section>
+        ) : null}
+
+        {dog.pedigree.length > 0 || dog.sire || dog.dam ? (
+          <section className="space-y-4 border-t pt-8">
+            <h2 className="text-xl font-medium">{t.pedigree}</h2>
+            <PedigreeBracket
+              linkDogs={false}
+              cells={(() => {
+                const cells: BracketCell[] = dog.pedigree.map((p) => ({
+                  pos: p.pos,
+                  name: p.name,
+                  source: "manual",
+                  dogId: null,
+                }));
+                if (dog.sire && !cells.some((c) => c.pos === "S")) {
+                  cells.push({ pos: "S", name: dog.sire.name, source: "db", dogId: null });
+                }
+                if (dog.dam && !cells.some((c) => c.pos === "D")) {
+                  cells.push({ pos: "D", name: dog.dam.name, source: "db", dogId: null });
+                }
+                return cells;
+              })()}
+            />
+          </section>
+        ) : null}
 
         {dog.litters.length > 0 ? (
           <section className="space-y-4 border-t pt-8">

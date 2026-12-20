@@ -87,7 +87,7 @@ export function buildPublicNav(
     },
     {
       label: ro ? "Rezervări" : "Reservations",
-      to: "/lista-asteptare",
+      to: "/rezervari",
       feature: "waitlist",
     },
     { label: ro ? "Ghiduri" : "Guides", to: "/ghiduri", feature: "blog" },

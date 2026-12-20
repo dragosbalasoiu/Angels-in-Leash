@@ -3,13 +3,14 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { api } from "@/convex/_generated/api.js";
 import { mainHeadingId } from "@/convex/shared/seo.ts";
+import BreederCard from "@/components/dog/breeder-card.tsx";
 import PageBlocks from "@/components/pages/page-blocks.tsx";
 import PageTitle from "@/components/page-title.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { useLocale, useT } from "@/hooks/use-locale.ts";
 import type { Locale } from "@/lib/i18n/locale.ts";
-import { prefetchLiveData } from "@/lib/page-queries.ts";
+import { liveQueries, prefetchLiveData } from "@/lib/page-queries.ts";
 import { pageHead, resolveHead } from "@/lib/seo-head.ts";
 
 const breedQuery = (slug: string, locale: Locale) =>
@@ -21,7 +22,10 @@ export const Route = createFileRoute("/_public/rase/$slug")({
       breedQuery(params.slug, context.locale),
     );
     if (!breed) throw notFound();
-    await prefetchLiveData(context.queryClient, breed.blocks, context.locale);
+    await Promise.all([
+      prefetchLiveData(context.queryClient, breed.blocks, context.locale),
+      context.queryClient.ensureQueryData(liveQueries.breeders()),
+    ]);
     return await resolveHead(context, {
       title: breed.name,
       seoTitle: breed.seoTitle,
@@ -45,12 +49,20 @@ const TEXT = {
   ro: {
     eyebrow: "Despre rasă",
     contact: "Contactează-ne",
-    waitlist: "Lista de așteptare",
+    waitlist: "Aplică pentru un pui",
+    dogsEyebrow: "Exemplarele noastre",
+    dogsTitle: "Câinii noștri din această rasă",
+    ctaTitle: "Îți dorești un companion din această rasă?",
+    ctaBody: "Completează chestionarul de aplicare și te vom ajuta să găsim potrivirea ideală pentru familia ta.",
   },
   en: {
     eyebrow: "About the breed",
     contact: "Contact us",
-    waitlist: "Waiting list",
+    waitlist: "Apply for a puppy",
+    dogsEyebrow: "Our dogs",
+    dogsTitle: "Our dogs of this breed",
+    ctaTitle: "Looking for a companion of this breed?",
+    ctaBody: "Fill out our puppy application questionnaire and we will help find the ideal match for your family.",
   },
 } satisfies Record<Locale, Record<string, string>>;
 
@@ -59,16 +71,50 @@ function BreedDetailPage() {
   const locale = useLocale();
   const t = useT(TEXT);
   const { data: breed } = useSuspenseQuery(breedQuery(slug, locale));
+  const { data: allDogs } = useSuspenseQuery(liveQueries.breeders());
   if (!breed) return null;
+
+  const breedDogs = allDogs.filter((d) => d.breed?.slug === breed.slug);
 
   if (breed.blocks.length > 0) {
     return (
-      <PageBlocks
-        title={breed.name}
-        blocks={breed.blocks}
-        images={breed.images}
-        mainId={mainHeadingId(breed.blocks)}
-      />
+      <>
+        <PageBlocks
+          title={breed.name}
+          blocks={breed.blocks}
+          images={breed.images}
+          mainId={mainHeadingId(breed.blocks)}
+        />
+        {breedDogs.length > 0 ? (
+          <section className="bg-secondary py-14 md:py-20">
+            <div className="mx-auto max-w-6xl space-y-10 px-5 md:px-8">
+              <div className="max-w-2xl space-y-3">
+                <p className="font-mono text-xs tracking-[0.18em] uppercase text-primary">{t.dogsEyebrow}</p>
+                <h2 className="text-2xl font-semibold tracking-tight text-balance md:text-3xl">{t.dogsTitle}</h2>
+              </div>
+              <div className="grid gap-x-12 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
+                {breedDogs.map((d) => (
+                  <BreederCard key={d._id} dog={d} />
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : null}
+        <section className="py-14 md:py-20">
+          <div className="mx-auto max-w-3xl space-y-5 px-5 text-center md:px-8">
+            <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">{t.ctaTitle}</h2>
+            <p className="text-base text-muted-foreground">{t.ctaBody}</p>
+            <div className="flex flex-wrap justify-center gap-3 pt-2">
+              <Button render={<Link to="/rezervari" />} nativeButton={false} size="lg" className="rounded-full px-6">
+                {t.waitlist}
+              </Button>
+              <Button render={<Link to="/contact" />} nativeButton={false} variant="secondary" size="lg" className="rounded-full px-6">
+                {t.contact}
+              </Button>
+            </div>
+          </div>
+        </section>
+      </>
     );
   }
 

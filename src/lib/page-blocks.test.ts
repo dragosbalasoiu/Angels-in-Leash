@@ -11,7 +11,7 @@ import {
 
 describe("isSafeHref", () => {
   it("accepts site paths, web, e-mail and phone links", () => {
-    for (const href of ["/lista-asteptare", "https://corbi.ro/x", "mailto:a@b.ro", "tel:+40 712 345 678", "#contact"]) {
+    for (const href of ["/rezervari", "https://corbi.ro/x", "mailto:a@b.ro", "tel:+40 712 345 678", "#contact"]) {
       expect(isSafeHref(href)).toBe(true);
     }
   });

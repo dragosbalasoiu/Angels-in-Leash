@@ -5,7 +5,7 @@ const STATIC_PAIRS: ReadonlyArray<readonly [ro: string, en: string]> = [
   ["/rase", "/en/breeds"],
   ["/ghiduri", "/en/guides"],
   ["/aparitii-media", "/en/media"],
-  ["/lista-asteptare", "/en/waitlist"],
+  ["/rezervari", "/en/waitlist"],
   ["/chestionar-compatibilitate", "/en/compatibility-test"],
   ["/contact", "/en/contact"],
   ["/politica-confidentialitate", "/en/privacy-policy"],

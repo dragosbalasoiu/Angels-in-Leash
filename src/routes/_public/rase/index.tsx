@@ -1,7 +1,7 @@
 import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Dog } from "lucide-react";
+import { ArrowRight, Dog } from "lucide-react";
 import { api } from "@/convex/_generated/api.js";
 import PageTitle from "@/components/page-title.tsx";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty.tsx";
@@ -75,31 +75,41 @@ function BreedsIndexPage() {
             </EmptyHeader>
           </Empty>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {breeds.map((breed) => (
+          <div className="divide-y divide-[var(--luxury-gold,#c69b47)]/25 border-t border-b border-[var(--luxury-gold,#c69b47)]/25">
+            {breeds.map((breed, index) => (
               <Link
                 key={breed._id}
                 to="/rase/$slug"
                 params={{ slug: breed.slug }}
-                className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-colors hover:border-primary/40"
+                className="group grid items-center gap-8 py-12 lg:grid-cols-12 lg:gap-14 lg:py-16"
               >
                 {breed.coverImageUrl ? (
-                  <div className="aspect-[16/10] overflow-hidden bg-muted">
+                  <div
+                    className={`aspect-[16/11] overflow-hidden rounded-lg bg-muted lg:col-span-6 ${index % 2 === 1 ? "lg:order-2" : ""}`}
+                  >
                     <img
                       src={breed.coverImageUrl}
                       alt={breed.name}
-                      className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     />
                   </div>
                 ) : null}
-                <div className="flex flex-1 flex-col justify-between gap-3 p-5">
-                  <div className="space-y-2">
-                    <h2 className="text-xl font-semibold tracking-tight">{breed.name}</h2>
-                    {breed.summary ? (
-                      <p className="line-clamp-3 text-sm text-muted-foreground">{breed.summary}</p>
-                    ) : null}
-                  </div>
-                  <span className="text-sm font-medium text-primary">{t.readMore} →</span>
+                <div className={`space-y-4 lg:col-span-6 ${index % 2 === 1 ? "lg:order-1" : ""}`}>
+                  <p className="font-serif text-xs tracking-[0.24em] uppercase text-[var(--luxury-gold,#c69b47)]">
+                    {String(index + 1).padStart(2, "0")} · {breed.shortName ?? breed.name}
+                  </p>
+                  <h2 className="text-3xl font-medium tracking-tight transition-colors group-hover:text-primary sm:text-4xl">
+                    {breed.name}
+                  </h2>
+                  {breed.summary ? (
+                    <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
+                      {breed.summary}
+                    </p>
+                  ) : null}
+                  <span className="inline-flex items-center gap-2 pt-1 text-xs font-medium tracking-[0.18em] uppercase text-[var(--luxury-gold,#c69b47)]">
+                    {t.readMore}
+                    <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" aria-hidden />
+                  </span>
                 </div>
               </Link>
             ))}

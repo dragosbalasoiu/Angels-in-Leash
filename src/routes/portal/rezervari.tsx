@@ -53,7 +53,7 @@ function MyReservations() {
           <EmptyDescription>Cererile trimise cu emailul contului tău apar aici, cu starea lor.</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Button render={<Link to="/lista-asteptare" />} nativeButton={false}>
+          <Button render={<Link to="/rezervari" />} nativeButton={false}>
             Trimite o cerere de rezervare
           </Button>
         </EmptyContent>

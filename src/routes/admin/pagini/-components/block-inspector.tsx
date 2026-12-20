@@ -97,7 +97,7 @@ function LinkField({ value, onChange }: { value: string; onChange: (v: string) =
       label="Link"
       value={value}
       onChange={onChange}
-      placeholder="/lista-asteptare sau https://…"
+      placeholder="/rezervari sau https://…"
       hint={bad ? <span className="text-destructive">Folosește o adresă care începe cu / sau https://</span> : "O pagină a site-ului sau o adresă completă."}
     />
   );

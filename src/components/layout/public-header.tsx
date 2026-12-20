@@ -21,7 +21,7 @@ import Brand from "./brand.tsx";
 import LanguageSwitch from "./language-switch.tsx";
 
 const LINK_CLASS =
-  "cursor-pointer rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-foreground";
+  "cursor-pointer whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-foreground";
 
 const TEXT = {
   ro: {
@@ -107,13 +107,13 @@ export default function PublicHeader() {
   return (
     <header
       className={cn(
-        "z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80",
+        "z-40 border-b border-border bg-background/92 backdrop-blur-md supports-[backdrop-filter]:bg-background/85",
         headerStyle !== "minimal" && "sticky top-0",
       )}
     >
       <div
         className={cn(
-          "mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6",
+          "mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6",
           headerStyle === "centered" && "lg:grid lg:grid-cols-[1fr_auto_1fr]",
         )}
       >

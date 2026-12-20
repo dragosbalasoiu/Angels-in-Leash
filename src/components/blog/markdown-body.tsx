@@ -6,7 +6,7 @@ export default function MarkdownBody({ markdown, className }: { markdown: string
   return (
     <div
       className={cn(
-        "prose prose-lg max-w-none prose-neutral dark:prose-invert prose-headings:font-semibold prose-headings:tracking-tight prose-a:text-primary prose-img:rounded-2xl",
+        "prose prose-lg max-w-none prose-headings:font-medium prose-headings:tracking-tight prose-headings:text-foreground prose-p:text-foreground prose-strong:text-foreground prose-li:text-foreground prose-a:text-primary prose-img:rounded-2xl",
         className,
       )}
     >

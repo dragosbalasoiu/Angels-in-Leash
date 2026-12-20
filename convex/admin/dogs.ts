@@ -118,12 +118,29 @@ export const get = query({
       }));
     }
 
+    const galleryIds = Array.from(
+      new Set([
+        ...(dog.photo ? [dog.photo] : []),
+        ...(dog.photos ?? []),
+      ]),
+    );
+    const galleryPhotos = (
+      await Promise.all(
+        galleryIds.map(async (storageId) => {
+          const url = await ctx.storage.getUrl(storageId);
+          return url ? { id: storageId, url, isMain: storageId === dog.photo } : null;
+        }),
+      )
+    ).filter((x): x is NonNullable<typeof x> => x !== null);
+
     return {
       ...summary,
+      galleryPhotos,
       owner: owner?._id ?? null,
       color: dog.color ?? null,
       registrationNo: dog.registrationNo ?? null,
       titles: dog.titles ?? null,
+      healthTests: dog.healthTests ?? null,
       bio: dog.bio ?? null,
       price: dog.price ?? null,
       sire: dog.sire ?? null,
@@ -149,6 +166,7 @@ const dogFields = {
   registrationNo: v.optional(v.string()),
   microchip: v.optional(v.string()),
   titles: v.optional(v.string()),
+  healthTests: v.optional(v.string()),
   bio: v.optional(v.string()),
   price: v.optional(v.number()),
   isPublic: v.boolean(),
@@ -186,6 +204,7 @@ async function cleanDog(ctx: MutationCtx, input: DogInput, self?: Id<"dogs">) {
     registrationNo: optionalText(input.registrationNo, 80),
     microchip: optionalText(input.microchip, 40),
     titles: optionalText(input.titles, 300),
+    healthTests: optionalText(input.healthTests, 1000),
     bio: optionalText(input.bio, 5000),
     price: optionalAmount(input.price, "Prețul"),
     isPublic: input.isPublic,
@@ -244,8 +263,66 @@ export const setPhoto = mutation({
     await requireBreeder(ctx);
     const dog = await ctx.db.get("dogs", args.dogId);
     if (!dog) notFound("Câinele");
-    if (dog.photo && dog.photo !== args.photo) await ctx.storage.delete(dog.photo);
-    await ctx.db.patch("dogs", args.dogId, { photo: args.photo ?? undefined });
+    const current = dog.photos ?? (dog.photo ? [dog.photo] : []);
+    if (args.photo) {
+      const nextPhotos = current.includes(args.photo) ? current : [args.photo, ...current].slice(0, 24);
+      await ctx.db.patch("dogs", args.dogId, { photo: args.photo, photos: nextPhotos });
+    } else {
+      if (dog.photo) {
+        const nextPhotos = current.filter((p) => p !== dog.photo);
+        await ctx.storage.delete(dog.photo);
+        await ctx.db.patch("dogs", args.dogId, {
+          photo: nextPhotos[0],
+          photos: nextPhotos,
+        });
+      }
+    }
+    return null;
+  },
+});
+
+export const addGalleryPhotos = mutation({
+  args: { dogId: v.id("dogs"), photos: v.array(v.id("_storage")) },
+  handler: async (ctx, args) => {
+    await requireBreeder(ctx);
+    const dog = await ctx.db.get("dogs", args.dogId);
+    if (!dog) notFound("Câinele");
+    const existing = dog.photos ?? (dog.photo ? [dog.photo] : []);
+    const merged = Array.from(new Set([...existing, ...args.photos])).slice(0, 24);
+    await ctx.db.patch("dogs", args.dogId, {
+      photo: dog.photo ?? merged[0],
+      photos: merged,
+    });
+    return null;
+  },
+});
+
+export const setMainPhoto = mutation({
+  args: { dogId: v.id("dogs"), photo: v.id("_storage") },
+  handler: async (ctx, args) => {
+    await requireBreeder(ctx);
+    const dog = await ctx.db.get("dogs", args.dogId);
+    if (!dog) notFound("Câinele");
+    const existing = dog.photos ?? (dog.photo ? [dog.photo] : []);
+    const nextPhotos = existing.includes(args.photo) ? existing : [args.photo, ...existing];
+    await ctx.db.patch("dogs", args.dogId, { photo: args.photo, photos: nextPhotos });
+    return null;
+  },
+});
+
+export const removeGalleryPhoto = mutation({
+  args: { dogId: v.id("dogs"), photo: v.id("_storage") },
+  handler: async (ctx, args) => {
+    await requireBreeder(ctx);
+    const dog = await ctx.db.get("dogs", args.dogId);
+    if (!dog) notFound("Câinele");
+    const existing = dog.photos ?? (dog.photo ? [dog.photo] : []);
+    const nextPhotos = existing.filter((p) => p !== args.photo);
+    await ctx.storage.delete(args.photo);
+    await ctx.db.patch("dogs", args.dogId, {
+      photo: dog.photo === args.photo ? nextPhotos[0] : dog.photo,
+      photos: nextPhotos,
+    });
     return null;
   },
 });
@@ -301,7 +378,8 @@ export const remove = mutation({
       for (const m of mucus) await ctx.db.delete("mucusReadings", m._id);
       await ctx.db.delete("heatCycles", cycle._id);
     }
-    if (dog.photo) await ctx.storage.delete(dog.photo);
+    const allPhotos = Array.from(new Set([...(dog.photo ? [dog.photo] : []), ...(dog.photos ?? [])]));
+    for (const p of allPhotos) await ctx.storage.delete(p);
     await ctx.db.delete("dogs", dog._id);
     return null;
   },

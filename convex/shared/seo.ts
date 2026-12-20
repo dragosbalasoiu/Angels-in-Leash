@@ -58,7 +58,7 @@ export const FIXED_SEO_PAGES: Record<FixedSeoKey, { label: string; path: string;
   },
   waitlist: {
     label: "Rezervări",
-    path: "/lista-asteptare",
+    path: "/rezervari",
     title: { ro: "Rezervă un pui", en: "Reserve a puppy" },
     description: {
       ro: "Cere o rezervare pentru un pui crescut responsabil, în familie.",

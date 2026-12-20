@@ -120,7 +120,7 @@ export default function LitterCard({ litter }: { litter: PublicLitter }) {
               className="shrink-0 cursor-pointer"
               render={
                 kennel.features.waitlist ? (
-                  <Link to="/lista-asteptare" search={{ cuib: litter._id }} />
+                  <Link to="/rezervari" search={{ cuib: litter._id }} />
                 ) : (
                   <Link to="/contact" />
                 )

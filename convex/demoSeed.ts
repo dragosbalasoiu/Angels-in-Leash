@@ -1,5 +1,7 @@
 import { v } from "convex/values";
+import type { DataModel } from "./_generated/dataModel";
 import { internalMutation } from "./_generated/server";
+import schema from "./schema";
 import { DEFAULT_RULES } from "./shared/notifications";
 import { DEFAULT_TITLE_TEMPLATE } from "./shared/seo";
 import { resolveTheme } from "./shared/theme";
@@ -417,5 +419,40 @@ export const attachDemoImages = internalMutation({
       if (args.golden) await ctx.db.insert("galleryPhotos", { image: args.golden, category: "proprietari", caption: "Golden Retriever în familie", addedAt: now });
     }
     return null;
+  },
+});
+
+/** Clears all kennel/domain data and _storage files while preserving real signed-in users. */
+export const clearAllData = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    let deletedDocs = 0;
+    const skipTables = new Set(["users", "loginCodes"]);
+    for (const table of Object.keys(schema.tables)) {
+      if (skipTables.has(table)) continue;
+      const rows = await ctx.db.query(table as keyof DataModel).collect();
+      for (const row of rows) {
+        await ctx.db.delete(table as keyof DataModel, row._id as never);
+        deletedDocs += 1;
+      }
+    }
+
+    let deletedFiles = 0;
+    const files = await ctx.db.system.query("_storage").collect();
+    for (const f of files) {
+      await ctx.storage.delete(f._id);
+      deletedFiles += 1;
+    }
+
+    let deletedUsers = 0;
+    const users = await ctx.db.query("users").collect();
+    for (const u of users) {
+      if (u.email === "proprietar.demo@example.com" || u.tokenIdentifier?.startsWith("import|")) {
+        await ctx.db.delete("users", u._id);
+        deletedUsers += 1;
+      }
+    }
+
+    return { deletedDocs, deletedFiles, deletedUsers };
   },
 });

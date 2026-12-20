@@ -159,7 +159,7 @@ function LitterPublicPage() {
               size="lg"
               render={
                 kennel.features.waitlist ? (
-                  <Link to="/lista-asteptare" search={{ cuib: litter._id }} />
+                  <Link to="/rezervari" search={{ cuib: litter._id }} />
                 ) : (
                   <Link to="/contact" />
                 )
@@ -175,7 +175,7 @@ function LitterPublicPage() {
           <div className="flex flex-col gap-3 rounded-2xl border bg-muted/40 p-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-muted-foreground">{t.finishedBanner}</p>
             {kennel.features.waitlist ? (
-              <Button variant="outline" size="sm" render={<Link to="/lista-asteptare" />} nativeButton={false}>
+              <Button variant="outline" size="sm" render={<Link to="/rezervari" />} nativeButton={false}>
                 {t.waitlistCta}
               </Button>
             ) : null}

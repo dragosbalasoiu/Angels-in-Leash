@@ -8,7 +8,7 @@ import { api } from "@/convex/_generated/api.js";
 import AdminHeader, { BackLink } from "@/components/admin/admin-header.tsx";
 import DocumentsSection from "@/components/admin/documents-section.tsx";
 import DogForm from "@/components/admin/dog-form.tsx";
-import DogPhoto from "@/components/admin/dog-photo.tsx";
+import DogPhoto, { DogGallery } from "@/components/admin/dog-photo.tsx";
 import HealthSection from "@/components/admin/health-section.tsx";
 import UpdatesSection from "@/components/admin/updates-section.tsx";
 import WeightSection from "@/components/admin/weight-section.tsx";
@@ -118,6 +118,7 @@ function DogPage() {
     ["Nr. înregistrare", dog.registrationNo, true],
     ["Microcip", dog.microchip, true],
     ["Titluri", dog.titles],
+    ["Teste de sănătate", dog.healthTests],
     ["Preț", dog.price ? formatLei(dog.price) : null, true],
     ["Proprietar", dog.ownerInfo ? (dog.ownerInfo.name ?? dog.ownerInfo.email) : null],
   ];
@@ -206,13 +207,14 @@ function DogPage() {
             </TabsTrigger>
           ))}
         </TabsList>
-        <TabsContent value="profil" className="pt-4">
+        <TabsContent value="profil" className="space-y-4 pt-4">
           <div className="rounded-2xl border bg-card p-5">
             <h2 className="mb-2 text-sm font-semibold">Descriere</h2>
             <p className="text-sm whitespace-pre-line text-muted-foreground">
               {dog.bio ?? "Fără descriere. Apasă „Editează” pentru a adăuga una."}
             </p>
           </div>
+          <DogGallery dogId={dog._id} photos={dog.galleryPhotos} />
         </TabsContent>
         <TabsContent value="sanatate" className="pt-4">
           <HealthSection dogId={dog._id} />

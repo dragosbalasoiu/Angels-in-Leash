@@ -34,6 +34,7 @@ const schema = z.object({
   registrationNo: z.string(),
   microchip: z.string(),
   titles: z.string(),
+  healthTests: z.string(),
   bio: z.string(),
   price: leiField,
   isPublic: z.boolean(),
@@ -58,6 +59,7 @@ export type DogFormInitial = {
   registrationNo: string | null;
   microchip: string | null;
   titles: string | null;
+  healthTests?: string | null;
   bio: string | null;
   price: number | null;
   isPublic: boolean;
@@ -81,6 +83,7 @@ function toValues(d: DogFormInitial | undefined, kind: DogKind): DogFormValues {
     registrationNo: d?.registrationNo ?? "",
     microchip: d?.microchip ?? "",
     titles: d?.titles ?? "",
+    healthTests: d?.healthTests ?? "",
     bio: d?.bio ?? "",
     price: d?.price ? String(d.price / 100) : "",
     isPublic: d?.isPublic ?? kind === "reproducator",
@@ -131,6 +134,7 @@ export default function DogForm({
       registrationNo: opt(values.registrationNo),
       microchip: opt(values.microchip),
       titles: opt(values.titles),
+      healthTests: opt(values.healthTests),
       bio: opt(values.bio),
       price: values.price ? Math.round(Number(values.price.replace(",", ".")) * 100) : undefined,
       isPublic: values.isPublic,
@@ -198,7 +202,10 @@ export default function DogForm({
           {kind === "pui" ? (
             <TextField control={control} name="price" label="Preț (lei)" mono inputMode="decimal" placeholder="3000" />
           ) : (
-            <TextField control={control} name="titles" label="Titluri" placeholder="CAC, Junior Champion" />
+            <>
+              <TextField control={control} name="titles" label="Titluri" placeholder="CAC, Junior Champion" />
+              <TextField control={control} name="healthTests" label="Teste de sănătate" placeholder="HD-A, ED-0, ECVO Clear, PRA1/2 Clear" />
+            </>
           )}
           {collars && collars.length > 0 ? (
             <SelectField

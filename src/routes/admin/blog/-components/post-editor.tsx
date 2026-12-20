@@ -218,7 +218,7 @@ export default function PostEditor({ initial, onChange }: { initial: string; onC
     editorProps: {
       attributes: {
         class:
-          "prose prose-lg max-w-none prose-neutral dark:prose-invert min-h-[420px] px-5 py-6 focus:outline-none prose-headings:font-semibold prose-a:text-primary prose-img:rounded-xl [&_.is-editor-empty:first-child]:before:pointer-events-none [&_.is-editor-empty:first-child]:before:float-left [&_.is-editor-empty:first-child]:before:h-0 [&_.is-editor-empty:first-child]:before:text-muted-foreground [&_.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
+          "prose prose-lg max-w-none min-h-[420px] px-5 py-6 focus:outline-none prose-headings:font-semibold prose-headings:text-foreground prose-p:text-foreground prose-strong:text-foreground prose-li:text-foreground prose-a:text-primary prose-img:rounded-xl [&_.is-editor-empty:first-child]:before:pointer-events-none [&_.is-editor-empty:first-child]:before:float-left [&_.is-editor-empty:first-child]:before:h-0 [&_.is-editor-empty:first-child]:before:text-muted-foreground [&_.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
       },
     },
     onUpdate: ({ editor: e }) => onChange(e.getMarkdown()),

@@ -19,9 +19,9 @@ import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as PublicAparitiiMediaRouteImport } from './routes/_public/aparitii-media'
 import { Route as PublicChestionarCompatibilitateRouteImport } from './routes/_public/chestionar-compatibilitate'
 import { Route as PublicContactRouteImport } from './routes/_public/contact'
-import { Route as PublicListaAsteptareRouteImport } from './routes/_public/lista-asteptare'
 import { Route as PublicPoliticaConfidentialitateRouteImport } from './routes/_public/politica-confidentialitate'
 import { Route as PublicPoliticaCookieRouteImport } from './routes/_public/politica-cookie'
+import { Route as PublicRezervariRouteImport } from './routes/_public/rezervari'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAparitiiMediaRouteImport } from './routes/admin/aparitii-media'
 import { Route as AdminCompatibilitateRouteImport } from './routes/admin/compatibilitate'
@@ -44,6 +44,7 @@ import { Route as PortalIndexRouteImport } from './routes/portal/index'
 import { Route as PortalContRouteImport } from './routes/portal/cont'
 import { Route as PortalContracteRouteImport } from './routes/portal/contracte'
 import { Route as PortalRezervariRouteImport } from './routes/portal/rezervari'
+import { Route as PreviewVariantRouteImport } from './routes/preview/$variant'
 import { Route as PublicBlogIndexRouteImport } from './routes/_public/blog/index'
 import { Route as PublicBlogSlugRouteImport } from './routes/_public/blog/$slug'
 import { Route as PublicCainiSlugRouteImport } from './routes/_public/caini/$slug'
@@ -119,11 +120,6 @@ const PublicContactRoute = PublicContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => PublicRoute,
 } as any)
-const PublicListaAsteptareRoute = PublicListaAsteptareRouteImport.update({
-  id: '/lista-asteptare',
-  path: '/lista-asteptare',
-  getParentRoute: () => PublicRoute,
-} as any)
 const PublicPoliticaConfidentialitateRoute =
   PublicPoliticaConfidentialitateRouteImport.update({
     id: '/politica-confidentialitate',
@@ -133,6 +129,11 @@ const PublicPoliticaConfidentialitateRoute =
 const PublicPoliticaCookieRoute = PublicPoliticaCookieRouteImport.update({
   id: '/politica-cookie',
   path: '/politica-cookie',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicRezervariRoute = PublicRezervariRouteImport.update({
+  id: '/rezervari',
+  path: '/rezervari',
   getParentRoute: () => PublicRoute,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -244,6 +245,11 @@ const PortalRezervariRoute = PortalRezervariRouteImport.update({
   id: '/rezervari',
   path: '/rezervari',
   getParentRoute: () => PortalRoute,
+} as any)
+const PreviewVariantRoute = PreviewVariantRouteImport.update({
+  id: '/preview/$variant',
+  path: '/preview/$variant',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const PublicBlogIndexRoute = PublicBlogIndexRouteImport.update({
   id: '/blog/',
@@ -376,9 +382,9 @@ export interface FileRoutesByFullPath {
   '/aparitii-media': typeof PublicAparitiiMediaRoute
   '/chestionar-compatibilitate': typeof PublicChestionarCompatibilitateRoute
   '/contact': typeof PublicContactRoute
-  '/lista-asteptare': typeof PublicListaAsteptareRoute
   '/politica-confidentialitate': typeof PublicPoliticaConfidentialitateRoute
   '/politica-cookie': typeof PublicPoliticaCookieRoute
+  '/rezervari': typeof PublicRezervariRoute
   '/admin/aparitii-media': typeof AdminAparitiiMediaRoute
   '/admin/compatibilitate': typeof AdminCompatibilitateRoute
   '/admin/cont': typeof AdminContRoute
@@ -399,6 +405,7 @@ export interface FileRoutesByFullPath {
   '/portal/cont': typeof PortalContRoute
   '/portal/contracte': typeof PortalContracteRoute
   '/portal/rezervari': typeof PortalRezervariRoute
+  '/preview/$variant': typeof PreviewVariantRoute
   '/admin/': typeof AdminIndexRoute
   '/portal/': typeof PortalIndexRoute
   '/blog/$slug': typeof PublicBlogSlugRoute
@@ -433,9 +440,9 @@ export interface FileRoutesByTo {
   '/aparitii-media': typeof PublicAparitiiMediaRoute
   '/chestionar-compatibilitate': typeof PublicChestionarCompatibilitateRoute
   '/contact': typeof PublicContactRoute
-  '/lista-asteptare': typeof PublicListaAsteptareRoute
   '/politica-confidentialitate': typeof PublicPoliticaConfidentialitateRoute
   '/politica-cookie': typeof PublicPoliticaCookieRoute
+  '/rezervari': typeof PublicRezervariRoute
   '/admin/aparitii-media': typeof AdminAparitiiMediaRoute
   '/admin/compatibilitate': typeof AdminCompatibilitateRoute
   '/admin/cont': typeof AdminContRoute
@@ -456,6 +463,7 @@ export interface FileRoutesByTo {
   '/portal/cont': typeof PortalContRoute
   '/portal/contracte': typeof PortalContracteRoute
   '/portal/rezervari': typeof PortalRezervariRoute
+  '/preview/$variant': typeof PreviewVariantRoute
   '/': typeof PublicIndexRoute
   '/admin': typeof AdminIndexRoute
   '/portal': typeof PortalIndexRoute
@@ -495,9 +503,9 @@ export interface FileRoutesById {
   '/_public/aparitii-media': typeof PublicAparitiiMediaRoute
   '/_public/chestionar-compatibilitate': typeof PublicChestionarCompatibilitateRoute
   '/_public/contact': typeof PublicContactRoute
-  '/_public/lista-asteptare': typeof PublicListaAsteptareRoute
   '/_public/politica-confidentialitate': typeof PublicPoliticaConfidentialitateRoute
   '/_public/politica-cookie': typeof PublicPoliticaCookieRoute
+  '/_public/rezervari': typeof PublicRezervariRoute
   '/admin/aparitii-media': typeof AdminAparitiiMediaRoute
   '/admin/compatibilitate': typeof AdminCompatibilitateRoute
   '/admin/cont': typeof AdminContRoute
@@ -518,6 +526,7 @@ export interface FileRoutesById {
   '/portal/cont': typeof PortalContRoute
   '/portal/contracte': typeof PortalContracteRoute
   '/portal/rezervari': typeof PortalRezervariRoute
+  '/preview/$variant': typeof PreviewVariantRoute
   '/_public/': typeof PublicIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/portal/': typeof PortalIndexRoute
@@ -558,9 +567,9 @@ export interface FileRouteTypes {
     | '/aparitii-media'
     | '/chestionar-compatibilitate'
     | '/contact'
-    | '/lista-asteptare'
     | '/politica-confidentialitate'
     | '/politica-cookie'
+    | '/rezervari'
     | '/admin/aparitii-media'
     | '/admin/compatibilitate'
     | '/admin/cont'
@@ -581,6 +590,7 @@ export interface FileRouteTypes {
     | '/portal/cont'
     | '/portal/contracte'
     | '/portal/rezervari'
+    | '/preview/$variant'
     | '/admin/'
     | '/portal/'
     | '/blog/$slug'
@@ -615,9 +625,9 @@ export interface FileRouteTypes {
     | '/aparitii-media'
     | '/chestionar-compatibilitate'
     | '/contact'
-    | '/lista-asteptare'
     | '/politica-confidentialitate'
     | '/politica-cookie'
+    | '/rezervari'
     | '/admin/aparitii-media'
     | '/admin/compatibilitate'
     | '/admin/cont'
@@ -638,6 +648,7 @@ export interface FileRouteTypes {
     | '/portal/cont'
     | '/portal/contracte'
     | '/portal/rezervari'
+    | '/preview/$variant'
     | '/'
     | '/admin'
     | '/portal'
@@ -676,9 +687,9 @@ export interface FileRouteTypes {
     | '/_public/aparitii-media'
     | '/_public/chestionar-compatibilitate'
     | '/_public/contact'
-    | '/_public/lista-asteptare'
     | '/_public/politica-confidentialitate'
     | '/_public/politica-cookie'
+    | '/_public/rezervari'
     | '/admin/aparitii-media'
     | '/admin/compatibilitate'
     | '/admin/cont'
@@ -699,6 +710,7 @@ export interface FileRouteTypes {
     | '/portal/cont'
     | '/portal/contracte'
     | '/portal/rezervari'
+    | '/preview/$variant'
     | '/_public/'
     | '/admin/'
     | '/portal/'
@@ -736,6 +748,7 @@ export interface RootRouteChildren {
   SiteDotwebmanifestRoute: typeof SiteDotwebmanifestRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AuthSignInRoute: typeof AuthSignInRoute
+  PreviewVariantRoute: typeof PreviewVariantRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -810,13 +823,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicContactRouteImport
       parentRoute: typeof PublicRoute
     }
-    '/_public/lista-asteptare': {
-      id: '/_public/lista-asteptare'
-      path: '/lista-asteptare'
-      fullPath: '/lista-asteptare'
-      preLoaderRoute: typeof PublicListaAsteptareRouteImport
-      parentRoute: typeof PublicRoute
-    }
     '/_public/politica-confidentialitate': {
       id: '/_public/politica-confidentialitate'
       path: '/politica-confidentialitate'
@@ -829,6 +835,13 @@ declare module '@tanstack/react-router' {
       path: '/politica-cookie'
       fullPath: '/politica-cookie'
       preLoaderRoute: typeof PublicPoliticaCookieRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/rezervari': {
+      id: '/_public/rezervari'
+      path: '/rezervari'
+      fullPath: '/rezervari'
+      preLoaderRoute: typeof PublicRezervariRouteImport
       parentRoute: typeof PublicRoute
     }
     '/admin/': {
@@ -984,6 +997,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/portal/rezervari'
       preLoaderRoute: typeof PortalRezervariRouteImport
       parentRoute: typeof PortalRoute
+    }
+    '/preview/$variant': {
+      id: '/preview/$variant'
+      path: '/preview/$variant'
+      fullPath: '/preview/$variant'
+      preLoaderRoute: typeof PreviewVariantRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_public/blog/': {
       id: '/_public/blog/'
@@ -1160,9 +1180,9 @@ interface PublicRouteChildren {
   PublicAparitiiMediaRoute: typeof PublicAparitiiMediaRoute
   PublicChestionarCompatibilitateRoute: typeof PublicChestionarCompatibilitateRoute
   PublicContactRoute: typeof PublicContactRoute
-  PublicListaAsteptareRoute: typeof PublicListaAsteptareRoute
   PublicPoliticaConfidentialitateRoute: typeof PublicPoliticaConfidentialitateRoute
   PublicPoliticaCookieRoute: typeof PublicPoliticaCookieRoute
+  PublicRezervariRoute: typeof PublicRezervariRoute
   PublicIndexRoute: typeof PublicIndexRoute
   PublicBlogSlugRoute: typeof PublicBlogSlugRoute
   PublicCainiSlugRoute: typeof PublicCainiSlugRoute
@@ -1180,9 +1200,9 @@ const PublicRouteChildren: PublicRouteChildren = {
   PublicAparitiiMediaRoute: PublicAparitiiMediaRoute,
   PublicChestionarCompatibilitateRoute: PublicChestionarCompatibilitateRoute,
   PublicContactRoute: PublicContactRoute,
-  PublicListaAsteptareRoute: PublicListaAsteptareRoute,
   PublicPoliticaConfidentialitateRoute: PublicPoliticaConfidentialitateRoute,
   PublicPoliticaCookieRoute: PublicPoliticaCookieRoute,
+  PublicRezervariRoute: PublicRezervariRoute,
   PublicIndexRoute: PublicIndexRoute,
   PublicBlogSlugRoute: PublicBlogSlugRoute,
   PublicCainiSlugRoute: PublicCainiSlugRoute,
@@ -1294,6 +1314,7 @@ const rootRouteChildren: RootRouteChildren = {
   SiteDotwebmanifestRoute: SiteDotwebmanifestRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AuthSignInRoute: AuthSignInRoute,
+  PreviewVariantRoute: PreviewVariantRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

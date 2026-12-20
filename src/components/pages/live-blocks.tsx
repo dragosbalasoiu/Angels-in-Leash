@@ -52,14 +52,21 @@ function LiveSection({
   const dark = isDark(block.bg);
   const centered = block.align === "center";
   return (
-    <section id={block.id} className={cn("scroll-mt-20 py-14 @md:py-20", BG_CLASS[block.bg])}>
+    <section id={block.id} className={cn("scroll-mt-20 py-16 @md:py-24", BG_CLASS[block.bg])}>
       <div className="mx-auto max-w-6xl space-y-10 px-5 @md:px-8">
         {title || eyebrow ? (
           <div className={cn("max-w-2xl space-y-3", centered && "mx-auto text-center")}>
             {eyebrow ? (
-              <p className={cn("font-mono text-xs tracking-[0.18em] uppercase", dark ? "opacity-80" : "text-primary")}>{eyebrow}</p>
+              <p
+                className={cn(
+                  "font-mono text-[11px] tracking-[0.26em] uppercase",
+                  dark ? "opacity-80" : "text-[var(--luxury-gold,#c69b47)]",
+                )}
+              >
+                {eyebrow}
+              </p>
             ) : null}
-            {title ? <h2 className="text-2xl font-semibold tracking-tight text-balance @md:text-3xl">{title}</h2> : null}
+            {title ? <h2 className="text-3xl font-medium tracking-tight text-balance @md:text-4xl">{title}</h2> : null}
           </div>
         ) : null}
         {children}
@@ -87,15 +94,56 @@ function Litters({ block, editing }: Props<"litters">) {
 }
 
 function Breeders({ block, editing }: Props<"breeders">) {
+  const locale = useLocale();
+  const kennel = useKennel();
   const { data: dogs } = useSuspenseQuery(liveQueries.breeders());
   if (dogs.length === 0 && !editing) return null;
+
+  const grouped = kennel.breeds
+    .map((b) => ({
+      breed: b,
+      items: dogs.filter((d) => d.breed?.slug === b.slug),
+    }))
+    .filter((g) => g.items.length > 0);
+  const uncategorized = dogs.filter((d) => !d.breed || !kennel.breeds.some((b) => b.slug === d.breed?.slug));
+
   return (
     <LiveSection block={block} eyebrow={block.eyebrow} title={block.title}>
       {dogs.length === 0 ? (
         <EmptyNote>Niciun reproducător public încă.</EmptyNote>
+      ) : kennel.breeds.length > 1 && grouped.length > 0 ? (
+        <div className="space-y-16">
+          {grouped.map(({ breed, items }) => (
+            <div key={breed.slug} className="space-y-6">
+              <div className="flex items-baseline justify-between gap-4 border-b border-[var(--luxury-gold,#c69b47)]/30 pb-3">
+                <h3 className="text-2xl font-medium tracking-tight @md:text-3xl">{breed.name}</h3>
+                <Link
+                  to="/rase/$slug"
+                  params={{ slug: breed.slug }}
+                  className="inline-flex shrink-0 items-center gap-1.5 text-xs tracking-[0.16em] uppercase text-[var(--luxury-gold,#c69b47)] hover:underline"
+                >
+                  {locale === "en" ? "Explore breed" : "Despre rasă"}
+                  <ArrowRight className="size-3.5" aria-hidden />
+                </Link>
+              </div>
+              <div className="grid gap-x-12 gap-y-14 @xl:grid-cols-2 @4xl:grid-cols-3">
+                {items.map((d) => (
+                  <BreederCard key={d._id} dog={d} />
+                ))}
+              </div>
+            </div>
+          ))}
+          {uncategorized.length > 0 ? (
+            <div className="grid gap-x-12 gap-y-14 @xl:grid-cols-2 @4xl:grid-cols-3">
+              {uncategorized.map((d) => (
+                <BreederCard key={d._id} dog={d} />
+              ))}
+            </div>
+          ) : null}
+        </div>
       ) : (
-        <div className="grid gap-6 @xl:grid-cols-2 @4xl:grid-cols-3">
-          {dogs.slice(0, 6).map((d) => (
+        <div className="grid gap-x-12 gap-y-14 @xl:grid-cols-2 @4xl:grid-cols-3">
+          {dogs.map((d) => (
             <BreederCard key={d._id} dog={d} />
           ))}
         </div>
@@ -167,15 +215,18 @@ function CoverPhoto({ editing }: Props<"coverPhoto">) {
     <div className="px-4 pt-4 @md:px-6 @md:pt-6">
       <div className="mx-auto max-w-6xl">
         {url ? (
-          <img
-            src={url}
-            alt={kennel.name}
-            fetchPriority="high"
-            decoding="async"
-            width={1600}
-            height={900}
-            className="block h-auto w-full rounded-2xl"
-          />
+          <div className="relative overflow-hidden rounded-2xl border border-[var(--luxury-gold,#c69b47)]/35 shadow-[0_30px_100px_-20px_rgba(212,175,103,0.18)]">
+            <img
+              src={url}
+              alt={kennel.name}
+              fetchPriority="high"
+              decoding="async"
+              width={1600}
+              height={900}
+              className="block max-h-[72vh] w-full object-cover object-top"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#190510]/45 via-transparent to-transparent" />
+          </div>
         ) : (
           <EmptyNote>Alege o fotografie de copertă din Setări.</EmptyNote>
         )}

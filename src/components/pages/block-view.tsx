@@ -1,8 +1,12 @@
 import type { ReactNode } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { isLiveBlock, type BlockBg, type PageBlock } from "@/convex/shared/pageBlocks.ts";
 import MarkdownBody from "@/components/blog/markdown-body.tsx";
 import LiveBlockView from "@/components/pages/live-blocks.tsx";
 import { buttonVariants } from "@/components/ui/button.tsx";
+import { useKennel } from "@/hooks/use-kennel.ts";
+import { useLocale } from "@/hooks/use-locale.ts";
+import { liveQueries } from "@/lib/page-queries.ts";
 import { cn } from "@/lib/utils.ts";
 
 type Images = Record<string, string>;
@@ -28,7 +32,7 @@ function Section({ block, children, narrow }: { block: PageBlock; children: Reac
         block.align === "center" && "text-center",
       )}
     >
-      <div className={cn("mx-auto px-5 @md:px-8", narrow ? "max-w-3xl" : "max-w-5xl")}>{children}</div>
+      <div className={cn("mx-auto px-5 @md:px-8", narrow ? "max-w-3xl" : "max-w-6xl")}>{children}</div>
     </section>
   );
 }
@@ -65,13 +69,65 @@ function LinkButton({ label, href, primary, dark }: { label: string; href: strin
     <a
       href={href}
       className={cn(
-        buttonVariants({ size: "lg", variant: primary ? "default" : "secondary" }),
-        "cursor-pointer rounded-full px-6",
+        buttonVariants({ size: "lg", variant: primary ? "default" : "outline" }),
+        "cursor-pointer rounded-full px-7 text-xs tracking-[0.16em] uppercase",
+        !primary && !dark && "border-[var(--luxury-gold,#c69b47)]/45 bg-transparent text-[var(--luxury-gold,#c69b47)] hover:bg-[var(--luxury-gold,#c69b47)]/10",
         dark && primary && "bg-background text-foreground hover:bg-background/90",
       )}
     >
       {label}
     </a>
+  );
+}
+
+/** 12-column split editorial hero pairing the kennel cover photo with the main headline. */
+export function SplitCoverHero({ block, main }: { block: Extract<PageBlock, { type: "hero" }>; main: boolean }) {
+  const kennel = useKennel();
+  const { data: gallery } = useSuspenseQuery(liveQueries.photos(useLocale()));
+  const url = kennel.coverUrl ?? gallery[0]?.url ?? null;
+  const Title = main ? "h1" : "h2";
+  return (
+    <section className="py-16 @md:py-24">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 @md:px-8 lg:grid-cols-12">
+        <div className={cn("flex flex-col gap-6", url ? "lg:col-span-6" : "lg:col-span-10")}>
+          {block.eyebrow ? (
+            <p className="inline-block w-fit border-b border-[var(--luxury-gold,#c69b47)] pb-1.5 font-serif text-xs tracking-[0.22em] uppercase text-[var(--luxury-gold,#c69b47)]">
+              {block.eyebrow}
+            </p>
+          ) : null}
+          <Title className="text-4xl leading-[1.08] font-medium tracking-tight text-balance @md:text-6xl @md:leading-[1.06]">
+            {block.title}
+          </Title>
+          {block.subtitle ? (
+            <p className="max-w-lg text-base leading-relaxed text-pretty text-muted-foreground @md:text-lg">
+              {block.subtitle}
+            </p>
+          ) : null}
+          {block.buttonLabel || block.button2Label ? (
+            <div className="flex flex-wrap gap-3.5 pt-2">
+              {block.buttonLabel ? <LinkButton label={block.buttonLabel} href={block.buttonHref || "#"} primary dark={false} /> : null}
+              {block.button2Label ? (
+                <LinkButton label={block.button2Label} href={block.button2Href || "#"} primary={false} dark={false} />
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+        {url ? (
+          <div className="lg:col-span-6">
+            <div className="relative overflow-hidden rounded-2xl border border-[var(--luxury-gold,#c69b47)]/35 shadow-[0_30px_100px_-20px_rgba(212,175,103,0.2)]">
+              <img
+                src={url}
+                alt={kennel.name}
+                fetchPriority={main ? "high" : "auto"}
+                decoding="async"
+                className="block max-h-[560px] w-full object-cover object-top"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#190510]/55 via-transparent to-transparent" />
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </section>
   );
 }
 
@@ -81,14 +137,25 @@ function Hero({ block, images, main }: { block: Extract<PageBlock, { type: "hero
   const dark = Boolean(url) || isDark(block.bg);
   const Title = main ? "h1" : "h2";
   const content = (
-    <div className={cn("flex max-w-4xl flex-col gap-5", centered && "mx-auto items-center")}>
+    <div className={cn("flex max-w-4xl flex-col gap-6", centered && "mx-auto items-center")}>
       {block.eyebrow ? (
-        <p className={cn("font-mono text-xs tracking-[0.15em] uppercase", dark ? "opacity-85" : "text-primary")}>{block.eyebrow}</p>
+        <p
+          className={cn(
+            "inline-block w-fit border-b pb-1.5 font-serif text-xs tracking-[0.22em] uppercase",
+            dark
+              ? "border-current/40 opacity-90"
+              : "border-[var(--luxury-gold,#c69b47)] text-[var(--luxury-gold,#c69b47)]",
+          )}
+        >
+          {block.eyebrow}
+        </p>
       ) : null}
-      <Title className="text-3xl leading-snug font-semibold tracking-tight text-balance @md:text-5xl @md:leading-tight">{block.title}</Title>
-      {block.subtitle ? <p className="max-w-3xl text-lg text-pretty opacity-85">{block.subtitle}</p> : null}
+      <Title className="text-4xl leading-[1.08] font-medium tracking-tight text-balance @md:text-6xl @md:leading-[1.08]">
+        {block.title}
+      </Title>
+      {block.subtitle ? <p className="max-w-2xl text-lg leading-relaxed text-pretty opacity-80">{block.subtitle}</p> : null}
       {block.buttonLabel || block.button2Label ? (
-        <div className={cn("flex flex-wrap gap-3 pt-2", centered && "justify-center")}>
+        <div className={cn("flex flex-wrap gap-3.5 pt-2", centered && "justify-center")}>
           {block.buttonLabel ? <LinkButton label={block.buttonLabel} href={block.buttonHref || "#"} primary dark={dark} /> : null}
           {block.button2Label ? (
             <LinkButton label={block.button2Label} href={block.button2Href || "#"} primary={false} dark={dark} />
@@ -101,7 +168,7 @@ function Hero({ block, images, main }: { block: Extract<PageBlock, { type: "hero
     return (
       <section className={cn("relative isolate overflow-hidden text-white", centered && "text-center")}>
         <img src={url} alt="" fetchPriority={main ? "high" : "auto"} decoding="async" className="absolute inset-0 -z-10 size-full object-cover" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/45 to-black/25" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#240415]/85 via-[#240415]/45 to-[#240415]/20" />
         <div className="mx-auto flex min-h-[420px] max-w-5xl items-end px-5 py-16 @md:min-h-[540px] @md:px-8 @md:py-24">
           <div className="w-full">{content}</div>
         </div>
@@ -139,17 +206,41 @@ export default function BlockView({
       return <Hero block={block} images={images} main={isMain(true)} />;
     case "heading": {
       const Tag = isMain(block.level === "page") ? "h1" : "h2";
+      const splitSection = block.level !== "page" && !block.narrow && block.align === "left" && Boolean(block.subtitle);
+      if (splitSection) {
+        return (
+          <Section block={block}>
+            <div className="flex flex-col justify-between gap-6 border-b border-[var(--luxury-gold,#c69b47)]/30 pb-10 @2xl:flex-row @2xl:items-end">
+              <div className="max-w-2xl">
+                {block.eyebrow ? (
+                  <p className={cn("font-mono text-[11px] tracking-[0.28em] uppercase", dark ? "opacity-80" : "text-[var(--luxury-gold,#c69b47)]")}>
+                    {block.eyebrow}
+                  </p>
+                ) : null}
+                <Tag className="mt-3 text-3xl font-medium tracking-tight text-balance @md:text-5xl">
+                  {block.text}
+                </Tag>
+              </div>
+              {block.subtitle ? (
+                <p className={cn("max-w-md text-sm leading-relaxed text-pretty", !dark && "text-muted-foreground")}>
+                  {block.subtitle}
+                </p>
+              ) : null}
+            </div>
+          </Section>
+        );
+      }
       return (
         <Section block={block} narrow={block.narrow || block.level === "page"}>
           {block.eyebrow ? (
-            <p className={cn("pb-3 font-mono text-xs tracking-[0.18em] uppercase", dark ? "opacity-80" : "text-primary")}>
+            <p className={cn("pb-3 font-mono text-xs tracking-[0.18em] uppercase", dark ? "opacity-80" : "text-[var(--luxury-gold,#c69b47)]")}>
               {block.eyebrow}
             </p>
           ) : null}
           <Tag
             className={cn(
-              "font-semibold tracking-tight text-balance",
-              block.narrow ? "text-2xl" : "text-3xl @md:text-4xl",
+              "font-medium tracking-tight text-balance",
+              block.narrow ? "text-2xl" : "text-3xl @md:text-5xl",
             )}
           >
             {block.text}
@@ -164,9 +255,11 @@ export default function BlockView({
     }
     case "text":
       return (
-        <Section block={block} narrow>
+        <Section block={block}>
           {block.body.trim() ? (
-            <Prose markdown={block.body} block={block} />
+            <div className={cn("max-w-4xl text-pretty", block.align === "center" && "mx-auto")}>
+              <Prose markdown={block.body} block={block} />
+            </div>
           ) : editing ? (
             <Placeholder label="Text gol" className="h-24" />
           ) : null}
@@ -220,20 +313,63 @@ export default function BlockView({
           </div>
         </Section>
       );
-    case "columns":
+    case "columns": {
+      const hasImages = block.columns.some((c) => Boolean(c.image && images[c.image]));
+      if (!hasImages) {
+        return (
+          <Section block={block}>
+            <div
+              className={cn(
+                "grid gap-px bg-[var(--luxury-gold,#c69b47)]/30",
+                block.columns.length === 3
+                  ? "sm:grid-cols-3"
+                  : block.columns.length === 4
+                    ? "sm:grid-cols-2 lg:grid-cols-4"
+                    : "sm:grid-cols-2",
+              )}
+            >
+              {block.columns.map((c, i) => (
+                <div
+                  key={i}
+                  className={cn(
+                    "flex flex-col justify-between gap-8 p-8",
+                    dark ? "bg-background/10" : block.bg === "paper" ? "bg-secondary" : "bg-background",
+                  )}
+                >
+                  <span className={cn("font-mono text-xs tracking-[0.25em]", dark ? "opacity-75" : "text-[var(--luxury-gold,#c69b47)]")}>
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div className="space-y-3">
+                    {c.title ? <h3 className="text-2xl font-medium tracking-tight">{c.title}</h3> : null}
+                    {c.body ? <Prose markdown={c.body} block={block} className="prose-sm opacity-80" /> : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Section>
+        );
+      }
       return (
         <Section block={block}>
           <div
             className={cn(
-              "grid gap-8",
+              "grid gap-6",
               block.columns.length === 3 ? "@2xl:grid-cols-3" : "@xl:grid-cols-2",
-              block.columns.length === 4 && "gap-x-12 gap-y-10",
+              block.columns.length === 4 && "@4xl:grid-cols-4",
             )}
           >
             {block.columns.map((c, i) => {
               const url = c.image ? images[c.image] : undefined;
               return (
-                <div key={i} className="space-y-3">
+                <div
+                  key={i}
+                  className={cn(
+                    "space-y-3 rounded-xl border p-7 transition-colors",
+                    dark
+                      ? "border-current/20 bg-black/15"
+                      : "border-[var(--luxury-gold,#c69b47)]/25 bg-card/80 hover:border-[var(--luxury-gold,#c69b47)]/60",
+                  )}
+                >
                   {url ? (
                     <img
                       src={url}
@@ -242,17 +378,18 @@ export default function BlockView({
                       decoding="async"
                       width={800}
                       height={600}
-                      className="aspect-[4/3] w-full rounded-2xl object-cover"
+                      className="aspect-[4/3] w-full rounded-lg object-cover"
                     />
                   ) : null}
-                  {c.title ? <h3 className="text-xl font-semibold tracking-tight">{c.title}</h3> : null}
-                  {c.body ? <Prose markdown={c.body} block={block} className="prose-base @md:prose-base" /> : null}
+                  {c.title ? <h3 className="text-xl font-medium tracking-tight">{c.title}</h3> : null}
+                  {c.body ? <Prose markdown={c.body} block={block} className="prose-sm @md:prose-base opacity-85" /> : null}
                 </div>
               );
             })}
           </div>
         </Section>
       );
+    }
     case "faq":
       return (
         <Section block={block} narrow>

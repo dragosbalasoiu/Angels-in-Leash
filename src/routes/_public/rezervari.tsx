@@ -15,14 +15,14 @@ import WaitlistForm from "@/components/waitlist/waitlist-form.tsx";
 
 const formQuery = (locale: Locale) => convexQuery(api.waitlist.form, { locale });
 
-export const Route = createFileRoute("/_public/lista-asteptare")({
+export const Route = createFileRoute("/_public/rezervari")({
   validateSearch: (search: Record<string, unknown>): { cuib?: string } =>
     typeof search.cuib === "string" && search.cuib ? { cuib: search.cuib } : {},
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData(formQuery(context.locale));
     return await loadFixedHead(context, "waitlist");
   },
-  head: ({ loaderData, match }) => pageHead(match.context.locale, loaderData, "/lista-asteptare", match.context.origin),
+  head: ({ loaderData, match }) => pageHead(match.context.locale, loaderData, "/rezervari", match.context.origin),
   pendingComponent: Pending,
   component: Page,
 });

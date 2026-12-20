@@ -48,3 +48,6 @@ tsconfig.tsbuildinfo
 /.ripgreprc
 /.zprofile
 /.zshrc
+
+.vercel
+.env*

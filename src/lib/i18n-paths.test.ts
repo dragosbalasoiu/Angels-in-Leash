@@ -13,8 +13,8 @@ describe("RO <-> EN public path mapping", () => {
     expect(toRomanianPath("/en")).toBe("/");
     expect(toEnglishPath("/ghiduri")).toBe("/en/guides");
     expect(toRomanianPath("/en/guides")).toBe("/ghiduri");
-    expect(toEnglishPath("/lista-asteptare")).toBe("/en/waitlist");
-    expect(toRomanianPath("/en/waitlist")).toBe("/lista-asteptare");
+    expect(toEnglishPath("/rezervari")).toBe("/en/waitlist");
+    expect(toRomanianPath("/en/waitlist")).toBe("/rezervari");
     expect(toEnglishPath("/chestionar-compatibilitate")).toBe("/en/compatibility-test");
     expect(toRomanianPath("/en/compatibility-test")).toBe("/chestionar-compatibilitate");
   });

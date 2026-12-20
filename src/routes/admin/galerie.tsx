@@ -5,7 +5,6 @@ import type { FunctionReturnType } from "convex/server";
 import { ImagePlus, Images, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/convex/_generated/api.js";
-import type { GalleryCategory } from "@/convex/shared/validators.ts";
 import AdminHeader from "@/components/admin/admin-header.tsx";
 import ConfirmAction from "@/components/confirm-action.tsx";
 import { Button } from "@/components/ui/button.tsx";
@@ -13,7 +12,6 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty.tsx";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field.tsx";
 import { Input } from "@/components/ui/input.tsx";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select.tsx";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { Spinner } from "@/components/ui/spinner.tsx";
 import { useUpload } from "@/hooks/use-upload.ts";
@@ -25,30 +23,7 @@ export const Route = createFileRoute("/admin/galerie")({
 });
 
 type Photo = FunctionReturnType<typeof api.admin.gallery.list>[number];
-
-const CATEGORY_LABEL: Record<GalleryCategory, string> = {
-  canisa: "La canisă",
-  proprietari: "La proprietari",
-};
-const CATEGORIES: GalleryCategory[] = ["canisa", "proprietari"];
 const MAX_BATCH = 20;
-
-function CategorySelect({ value, onChange, id }: { value: GalleryCategory; onChange: (c: GalleryCategory) => void; id?: string }) {
-  return (
-    <NativeSelect
-      id={id}
-      aria-label="Categorie"
-      value={value}
-      onChange={(e) => onChange(e.target.value === "proprietari" ? "proprietari" : "canisa")}
-    >
-      {CATEGORIES.map((c) => (
-        <NativeSelectOption key={c} value={c}>
-          {CATEGORY_LABEL[c]}
-        </NativeSelectOption>
-      ))}
-    </NativeSelect>
-  );
-}
 
 function EditDialog({ photo, onClose }: { photo: Photo | null; onClose: () => void }) {
   return (
@@ -65,14 +40,13 @@ function EditDialog({ photo, onClose }: { photo: Photo | null; onClose: () => vo
 
 function EditForm({ photo, onDone }: { photo: Photo; onDone: () => void }) {
   const update = useMutation(api.admin.gallery.update);
-  const [category, setCategory] = useState(photo.category);
   const [caption, setCaption] = useState(photo.caption ?? "");
   const [busy, setBusy] = useState(false);
 
   const save = async () => {
     setBusy(true);
     try {
-      await update({ id: photo._id, category, caption: caption || undefined });
+      await update({ id: photo._id, category: photo.category, caption: caption || undefined });
       toast.success("Fotografia a fost salvată.");
       onDone();
     } catch (error) {
@@ -89,10 +63,6 @@ function EditForm({ photo, onDone }: { photo: Photo; onDone: () => void }) {
         <Field>
           <FieldLabel htmlFor="g-caption">Descriere</FieldLabel>
           <Input id="g-caption" placeholder="Pui la 8 săptămâni" maxLength={200} value={caption} onChange={(e) => setCaption(e.target.value)} />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="g-category">Categorie</FieldLabel>
-          <CategorySelect id="g-category" value={category} onChange={setCategory} />
         </Field>
       </FieldGroup>
       <DialogFooter>
@@ -114,9 +84,6 @@ function PhotoTile({ photo, onEdit }: { photo: Photo; onEdit: () => void }) {
       ) : (
         <div className="flex aspect-square items-center justify-center text-xs text-muted-foreground">Lipsește fișierul</div>
       )}
-      <span className="absolute top-2 left-2 rounded-full bg-background/90 px-2 py-0.5 text-xs font-medium">
-        {CATEGORY_LABEL[photo.category]}
-      </span>
       <div className="absolute top-2 right-2 flex gap-1">
         <Button variant="secondary" size="icon-sm" aria-label="Editează fotografia" onClick={onEdit}>
           <Pencil />
@@ -152,8 +119,6 @@ function Page() {
   const add = useMutation(api.admin.gallery.add);
   const upload = useUpload();
   const input = useRef<HTMLInputElement>(null);
-  const [category, setCategory] = useState<GalleryCategory>("canisa");
-  const [filter, setFilter] = useState<GalleryCategory | "toate">("toate");
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<Photo | null>(null);
 
@@ -163,7 +128,7 @@ function Page() {
     setBusy(true);
     try {
       const ids = await Promise.all(images.map(upload));
-      await add({ images: ids, category });
+      await add({ images: ids, category: "canisa" });
       toast.success(images.length === 1 ? "Fotografia a fost adăugată." : `${images.length} fotografii adăugate.`);
       if (files.length > MAX_BATCH) toast.info(`Poți adăuga maximum ${MAX_BATCH} poze odată.`);
     } catch (error) {
@@ -174,7 +139,6 @@ function Page() {
     }
   };
 
-  const shown = filter === "toate" ? photos : photos?.filter((p) => p.category === filter);
   const uploadButton = (
     <Button disabled={busy} onClick={() => input.current?.click()}>
       {busy ? <Spinner /> : <ImagePlus aria-hidden />}
@@ -187,12 +151,7 @@ function Page() {
       <AdminHeader
         title="Galerie"
         description="Fotografiile din galeria publică. Cele mai noi apar primele pe site."
-        actions={
-          <>
-            <CategorySelect value={category} onChange={setCategory} />
-            {uploadButton}
-          </>
-        }
+        actions={uploadButton}
       />
       <input
         ref={input}
@@ -203,36 +162,26 @@ function Page() {
         onChange={(e) => void addFiles(Array.from(e.target.files ?? []))}
       />
 
-      {photos && photos.length > 0 ? (
-        <div className="mb-4 flex justify-center gap-1" role="group" aria-label="Filtru">
-          {(["toate", ...CATEGORIES] as const).map((f) => (
-            <Button key={f} size="sm" variant={filter === f ? "default" : "ghost"} aria-pressed={filter === f} onClick={() => setFilter(f)}>
-              {f === "toate" ? `Toate (${photos.length})` : CATEGORY_LABEL[f]}
-            </Button>
-          ))}
-        </div>
-      ) : null}
-
-      {shown === undefined ? (
+      {photos === undefined ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
             <Skeleton key={i} className="aspect-square w-full rounded-xl" />
           ))}
         </div>
-      ) : shown.length === 0 ? (
+      ) : photos.length === 0 ? (
         <Empty className="border">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <Images />
             </EmptyMedia>
             <EmptyTitle>Nicio fotografie</EmptyTitle>
-            <EmptyDescription>Adaugă poze cu câinii de la canisă sau trimise de proprietari.</EmptyDescription>
+            <EmptyDescription>Adaugă fotografii pentru galeria publică a canisei.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>{uploadButton}</EmptyContent>
         </Empty>
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {shown.map((p) => (
+          {photos.map((p) => (
             <PhotoTile key={p._id} photo={p} onEdit={() => setEditing(p)} />
           ))}
         </ul>

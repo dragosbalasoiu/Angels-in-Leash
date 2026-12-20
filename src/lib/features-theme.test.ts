@@ -70,4 +70,14 @@ describe("theme helpers", () => {
     const theme = resolveTheme({ preset: "moss-paper", primary: "invalid" });
     expect(theme.primary).toBe("#2f5d4a");
   });
+
+  it("resolves velvet-gold luxury preset with playfair and plus-jakarta", () => {
+    const theme = resolveTheme({ preset: "velvet-gold" });
+    expect(theme.primary).toBe("#4d0a2e");
+    expect(theme.accent).toBe("#f5ecde");
+    expect(theme.background).toBe("#fbf9f5");
+    expect(theme.fontHeading).toBe("playfair");
+    expect(theme.fontBody).toBe("plus-jakarta");
+    expect(googleFontsHref(theme)).toContain("Playfair+Display");
+  });
 });

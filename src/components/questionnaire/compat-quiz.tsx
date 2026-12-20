@@ -102,7 +102,7 @@ function ResultView({ result, onReset }: { result: Result; onReset: () => void }
       </section>
 
       <div className="flex flex-wrap justify-center gap-3">
-        <Button size="lg" render={<Link to="/lista-asteptare" />} nativeButton={false}>
+        <Button size="lg" render={<Link to="/rezervari" />} nativeButton={false}>
           {t.reserve}
         </Button>
         <Button size="lg" variant="secondary" onClick={onReset}>

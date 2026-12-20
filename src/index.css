@@ -88,6 +88,7 @@
   --sidebar-accent-foreground: oklch(0.36 0.06 160);
   --sidebar-border: oklch(0.9 0.008 80);
   --sidebar-ring: oklch(0.46 0.075 160);
+  --luxury-gold: #c69b47;
 }
 
 @layer base {
@@ -104,10 +105,37 @@
     min-height: 100vh;
   }
 
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: color-mix(in oklab, var(--muted-foreground) 42%, transparent);
+    opacity: 1;
+  }
+}
+
+.prose {
+  --tw-prose-body: var(--foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-lead: var(--muted-foreground);
+  --tw-prose-links: var(--primary);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-counters: var(--luxury-gold, var(--primary));
+  --tw-prose-bullets: var(--luxury-gold, var(--primary));
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--foreground);
+  --tw-prose-quote-borders: var(--luxury-gold, var(--primary));
+  --tw-prose-captions: var(--muted-foreground);
+  --tw-prose-code: var(--foreground);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -117,4 +145,44 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+:root.admin-light {
+  --background: #fbf8f3;
+  --foreground: #1f141b;
+  --card: #ffffff;
+  --card-foreground: #1f141b;
+  --popover: #ffffff;
+  --popover-foreground: #1f141b;
+  --primary: #4d0a2e;
+  --primary-foreground: #fcfcfb;
+  --secondary: #f3ece1;
+  --secondary-foreground: #1f141b;
+  --muted: #f3ece1;
+  --muted-foreground: #5e4b56;
+  --accent: #f5ecde;
+  --accent-foreground: #4d0a2e;
+  --border: #e5ddd0;
+  --input: #dfd5c5;
+  --ring: #4d0a2e;
+  --sidebar: #f7f3eb;
+  --sidebar-foreground: #1f141b;
+  --sidebar-primary: #4d0a2e;
+  --sidebar-primary-foreground: #fcfcfb;
+  --sidebar-accent: #f0e6d6;
+  --sidebar-accent-foreground: #4d0a2e;
+  --sidebar-border: #e5ddd0;
+  --sidebar-ring: #4d0a2e;
+  --luxury-gold: #c69b47;
+}
+
+select[data-slot="native-select"] {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: none;
+}
+
+select[data-slot="native-select"]::-ms-expand {
+  display: none;
 }

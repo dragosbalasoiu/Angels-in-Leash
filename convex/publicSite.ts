@@ -63,6 +63,7 @@ export const breeders = query({
           status: dog.status,
           birthDate: dog.birthDate ?? null,
           titles: dog.titles ?? null,
+      healthTests: dog.healthTests ?? null,
           bio: dog.bio ?? null,
           color: dog.color ?? null,
           registrationNo: dog.registrationNo ?? null,
@@ -244,14 +245,19 @@ export const dogBySlug = query({
     }
     if (!dog || dog.kind !== "reproducator" || !dog.isPublic) return null;
 
-    const [photoUrl, sire, dam, breed, pedigreeRows, publicLitters] = await Promise.all([
+    const galleryIds = Array.from(
+      new Set([...(dog.photo ? [dog.photo] : []), ...(dog.photos ?? [])]),
+    );
+    const [photoUrl, galleryUrlsRaw, sire, dam, breed, pedigreeRows, publicLitters] = await Promise.all([
       dog.photo ? ctx.storage.getUrl(dog.photo) : null,
+      Promise.all(galleryIds.map((id) => ctx.storage.getUrl(id))),
       parentSummary(ctx, dog.sire, dog.sireName),
       parentSummary(ctx, dog.dam, dog.damName),
       dog.breedId ? ctx.db.get("breeds", dog.breedId) : null,
       ctx.db.query("pedigreeEntries").withIndex("by_dog", (q) => q.eq("dog", dog._id)).take(40),
       ctx.db.query("litters").withIndex("by_isPublic", (q) => q.eq("isPublic", true)).take(50),
     ]);
+    const galleryUrls = galleryUrlsRaw.filter((u): u is string => Boolean(u));
 
     const relatedLitters = await Promise.all(
       publicLitters
@@ -283,8 +289,10 @@ export const dogBySlug = query({
       color: dog.color ?? null,
       registrationNo: dog.registrationNo ?? null,
       titles: dog.titles ?? null,
+      healthTests: dog.healthTests ?? null,
       bio: dog.bio ?? null,
       photoUrl,
+      galleryUrls,
       sire,
       dam,
       breed: breed

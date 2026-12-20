@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useKennel } from "@/hooks/use-kennel.ts";
 import { cn } from "@/lib/utils.ts";
 
-/** Kennel logo + name fallback. The uploaded logo is dark line art, so it inverts in dark mode. */
+/** Kennel logo + name fallback. Preserves metallic gold / color logos without dark inversion. */
 export default function Brand({ className }: { className?: string }) {
   const kennel = useKennel();
   return (
@@ -18,9 +18,9 @@ export default function Brand({ className }: { className?: string }) {
         <img
           src={kennel.logoUrl}
           alt={kennel.name}
-          className="h-8 w-auto dark:invert"
-          width={54}
-          height={32}
+          className="h-10 w-auto sm:h-11"
+          width={64}
+          height={44}
         />
       ) : (
         <span className="font-serif text-lg font-semibold tracking-tight">
