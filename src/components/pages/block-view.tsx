@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { isLiveBlock, type BlockBg, type PageBlock } from "@/convex/shared/pageBlocks.ts";
 import MarkdownBody from "@/components/blog/markdown-body.tsx";
@@ -90,7 +91,20 @@ export function SplitCoverHero({ block, main }: { block: Extract<PageBlock, { ty
     <section className="py-16 @md:py-24">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 @md:px-8 lg:grid-cols-12">
         <div className={cn("flex flex-col gap-6", url ? "lg:col-span-6" : "lg:col-span-10")}>
-          {block.eyebrow ? (
+          {kennel.breeds.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {kennel.breeds.map((b) => (
+                <Link
+                  key={b.slug}
+                  to="/rase/$slug"
+                  params={{ slug: b.slug }}
+                  className="inline-flex items-center rounded-full border border-[var(--luxury-gold,#c69b47)]/45 px-3.5 py-1 font-serif text-[11px] tracking-[0.2em] uppercase text-[var(--luxury-gold,#c69b47)] transition-colors hover:border-[var(--luxury-gold,#c69b47)] hover:bg-[var(--luxury-gold,#c69b47)]/15"
+                >
+                  {b.name}
+                </Link>
+              ))}
+            </div>
+          ) : block.eyebrow ? (
             <p className="inline-block w-fit border-b border-[var(--luxury-gold,#c69b47)] pb-1.5 font-serif text-xs tracking-[0.22em] uppercase text-[var(--luxury-gold,#c69b47)]">
               {block.eyebrow}
             </p>
