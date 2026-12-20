@@ -278,6 +278,7 @@ function Editor({ page, onReset }: { page: EditablePage; onReset: () => void }) 
 
         <div className="min-w-0" onClick={(e) => e.target === e.currentTarget && state.select(null)}>
           <PageCanvas
+            title={meta.title}
             blocks={state.blocks}
             images={state.images}
             selectedId={state.selectedId}

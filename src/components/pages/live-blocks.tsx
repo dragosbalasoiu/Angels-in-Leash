@@ -4,7 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
 import type { LiveBlock } from "@/convex/shared/pageBlocks.ts";
 import ContactForm from "@/components/contact/contact-form.tsx";
-import BreederCard from "@/components/dog/breeder-card.tsx";
+import BreedersBySex from "@/components/dog/breeders-by-sex.tsx";
 import GalleryGrid from "@/components/gallery/gallery-grid.tsx";
 import SocialLinks from "@/components/layout/social-links.tsx";
 import LitterCard from "@/components/litter/litter-card.tsx";
@@ -126,27 +126,27 @@ function Breeders({ block, editing }: Props<"breeders">) {
                   <ArrowRight className="size-3.5" aria-hidden />
                 </Link>
               </div>
-              <div className="grid gap-x-12 gap-y-14 @xl:grid-cols-2 @4xl:grid-cols-3">
-                {items.map((d) => (
-                  <BreederCard key={d._id} dog={d} />
-                ))}
-              </div>
+              <BreedersBySex
+                dogs={items}
+                headingAs="h4"
+                gridClassName="grid gap-x-12 gap-y-14 @xl:grid-cols-2 @4xl:grid-cols-3"
+              />
             </div>
           ))}
           {uncategorized.length > 0 ? (
-            <div className="grid gap-x-12 gap-y-14 @xl:grid-cols-2 @4xl:grid-cols-3">
-              {uncategorized.map((d) => (
-                <BreederCard key={d._id} dog={d} />
-              ))}
-            </div>
+            <BreedersBySex
+              dogs={uncategorized}
+              headingAs="h3"
+              gridClassName="grid gap-x-12 gap-y-14 @xl:grid-cols-2 @4xl:grid-cols-3"
+            />
           ) : null}
         </div>
       ) : (
-        <div className="grid gap-x-12 gap-y-14 @xl:grid-cols-2 @4xl:grid-cols-3">
-          {dogs.map((d) => (
-            <BreederCard key={d._id} dog={d} />
-          ))}
-        </div>
+        <BreedersBySex
+          dogs={dogs}
+          headingAs="h3"
+          gridClassName="grid gap-x-12 gap-y-14 @xl:grid-cols-2 @4xl:grid-cols-3"
+        />
       )}
       {block.buttonLabel.trim() ? (
         <div className="text-center">

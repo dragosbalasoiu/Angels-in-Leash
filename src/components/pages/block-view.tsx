@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { isLiveBlock, type BlockBg, type PageBlock } from "@/convex/shared/pageBlocks.ts";
 import MarkdownBody from "@/components/blog/markdown-body.tsx";
+import SocialLinks from "@/components/layout/social-links.tsx";
 import LiveBlockView from "@/components/pages/live-blocks.tsx";
 import { buttonVariants } from "@/components/ui/button.tsx";
 import { useKennel } from "@/hooks/use-kennel.ts";
@@ -82,7 +83,15 @@ function LinkButton({ label, href, primary, dark }: { label: string; href: strin
 }
 
 /** 12-column split editorial hero pairing the kennel cover photo with the main headline. */
-export function SplitCoverHero({ block, main }: { block: Extract<PageBlock, { type: "hero" }>; main: boolean }) {
+export function SplitCoverHero({
+  block,
+  main,
+  showSocials = false,
+}: {
+  block: Extract<PageBlock, { type: "hero" }>;
+  main: boolean;
+  showSocials?: boolean;
+}) {
   const kennel = useKennel();
   const { data: gallery } = useSuspenseQuery(liveQueries.photos(useLocale()));
   const url = kennel.coverUrl ?? gallery[0]?.url ?? null;
@@ -141,6 +150,11 @@ export function SplitCoverHero({ block, main }: { block: Extract<PageBlock, { ty
           </div>
         ) : null}
       </div>
+      {showSocials ? (
+        <div className="mx-auto mt-10 flex max-w-6xl justify-center px-5 @md:px-8 lg:mt-12">
+          <SocialLinks size="lg" className="justify-center" />
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -346,7 +360,7 @@ export default function BlockView({
                 <div
                   key={i}
                   className={cn(
-                    "flex flex-col justify-between gap-8 p-8",
+                    "flex flex-col gap-6 p-8",
                     dark ? "bg-background/10" : block.bg === "paper" ? "bg-secondary" : "bg-background",
                   )}
                 >

@@ -1,9 +1,14 @@
+import { Suspense } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ArrowDown, ArrowUp, Copy, GripVertical, Plus, Trash2 } from "lucide-react";
 import type { PageBlock } from "@/convex/shared/pageBlocks.ts";
-import BlockView from "@/components/pages/block-view.tsx";
+import { mainHeadingId } from "@/convex/shared/seo.ts";
+import { themeCssVars } from "@/convex/shared/theme.ts";
+import BlockView, { SplitCoverHero } from "@/components/pages/block-view.tsx";
+import PageBlocks from "@/components/pages/page-blocks.tsx";
+import { useKennel } from "@/hooks/use-kennel.ts";
 import { cn } from "@/lib/utils.ts";
 import { BLOCK_META, CANVAS_DROP_ID } from "../-lib/blocks.ts";
 
@@ -44,6 +49,10 @@ function SortableBlock({
   first,
   last,
   preview,
+  mainId,
+  mergedIntoHero,
+  renderAsSplitHero,
+  showSocialsInHero,
   actions,
 }: {
   block: PageBlock;
@@ -52,6 +61,10 @@ function SortableBlock({
   first: boolean;
   last: boolean;
   preview: boolean;
+  mainId: string | null;
+  mergedIntoHero?: boolean;
+  renderAsSplitHero?: boolean;
+  showSocialsInHero?: boolean;
   actions: CanvasActions;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver, active } = useSortable({
@@ -61,7 +74,7 @@ function SortableBlock({
   const fromPalette = active !== null && typeof active.id === "string" && active.id.startsWith("palette:");
   const style = { transform: CSS.Translate.toString(transform), transition };
 
-  if (preview) return <BlockView block={block} images={images} />;
+  if (preview) return <BlockView block={block} images={images} mainId={mainId} />;
 
   return (
     <div
@@ -81,7 +94,19 @@ function SortableBlock({
       {fromPalette && isOver ? <div className="absolute inset-x-0 -top-0.5 z-20 h-1 rounded-full bg-primary" /> : null}
       {/* Links inside blocks must not navigate away while editing. */}
       <div className="pointer-events-none select-none">
-        <BlockView block={block} images={images} editing />
+        {mergedIntoHero ? (
+          <div className="border-b border-border/40 bg-secondary/40 px-5 py-2 text-xs text-muted-foreground">
+            <span className="font-medium text-foreground">{BLOCK_META[block.type].label}</span> · integrat în Hero-ul paginii
+          </div>
+        ) : renderAsSplitHero && block.type === "hero" ? (
+          <SplitCoverHero
+            block={block}
+            main={mainId === undefined || mainId === block.id}
+            showSocials={showSocialsInHero}
+          />
+        ) : (
+          <BlockView block={block} images={images} editing mainId={mainId} />
+        )}
       </div>
       <div
         className={cn(
@@ -140,6 +165,7 @@ function EndDropZone({ empty }: { empty: boolean }) {
 
 /** The page as visitors will see it, with editing chrome on each block. */
 export default function PageCanvas({
+  title = "",
   blocks,
   images,
   selectedId,
@@ -147,6 +173,7 @@ export default function PageCanvas({
   preview,
   actions,
 }: {
+  title?: string;
   blocks: PageBlock[];
   images: Images;
   selectedId: string | null;
@@ -154,29 +181,52 @@ export default function PageCanvas({
   preview: boolean;
   actions: CanvasActions;
 }) {
+  const kennel = useKennel();
+  const publicThemeVars = themeCssVars(kennel.theme) as React.CSSProperties;
+  const mainId = mainHeadingId(blocks);
+  const hasSplitHero = blocks[0]?.type === "coverPhoto" && blocks[1]?.type === "hero";
+  const hasInlineSocials = hasSplitHero && blocks[2]?.type === "socials";
+
   return (
     <div className={cn("flex justify-center rounded-2xl bg-muted/60 p-3 sm:p-5", device === "mobile" && "py-6")}>
       <div
+        style={publicThemeVars}
         className={cn(
-          "@container w-full overflow-hidden bg-background shadow-sm ring-1 ring-border transition-[max-width] duration-300",
+          "@container w-full overflow-hidden bg-background font-sans text-foreground shadow-sm ring-1 ring-border transition-[max-width] duration-300",
           device === "mobile" ? "max-w-[390px] rounded-[2rem] ring-4 ring-foreground/80" : "max-w-none rounded-xl",
         )}
       >
-        <SortableContext items={blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
-          {blocks.map((b, i) => (
-            <SortableBlock
-              key={b.id}
-              block={b}
-              images={images}
-              selected={b.id === selectedId}
-              first={i === 0}
-              last={i === blocks.length - 1}
-              preview={preview}
-              actions={actions}
-            />
-          ))}
-        </SortableContext>
-        {preview ? (blocks.length === 0 ? <div className="p-16 text-center text-sm text-muted-foreground">Pagina e goală.</div> : null) : <EndDropZone empty={blocks.length === 0} />}
+        <Suspense fallback={<div className="p-16 text-center text-sm text-muted-foreground">Se încarcă previzualizarea…</div>}>
+          {preview ? (
+            blocks.length === 0 ? (
+              <div className="p-16 text-center text-sm text-muted-foreground">Pagina e goală.</div>
+            ) : (
+              <PageBlocks title={title} blocks={blocks} images={images} mainId={mainId} />
+            )
+          ) : (
+            <>
+              <SortableContext items={blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
+                {blocks.map((b, i) => (
+                  <SortableBlock
+                    key={b.id}
+                    block={b}
+                    images={images}
+                    selected={b.id === selectedId}
+                    first={i === 0}
+                    last={i === blocks.length - 1}
+                    preview={preview}
+                    mainId={mainId}
+                    mergedIntoHero={(hasSplitHero && i === 0) || (hasInlineSocials && i === 2)}
+                    renderAsSplitHero={hasSplitHero && i === 1}
+                    showSocialsInHero={hasInlineSocials}
+                    actions={actions}
+                  />
+                ))}
+              </SortableContext>
+              <EndDropZone empty={blocks.length === 0} />
+            </>
+          )}
+        </Suspense>
       </div>
     </div>
   );

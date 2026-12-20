@@ -386,6 +386,24 @@ function homeBlocks(l: "ro" | "en"): PageBlock[] {
       ],
     },
     {
+      id: "preturi-nota",
+      type: "text",
+      bg: "none",
+      align: "left",
+      body: ro
+        ? `Un pui Angels in Leash reprezintă rezultatul a ani de experiență, selecție genetică atentă, planificare responsabilă și dedicare necondiționată pentru sănătatea și bunăstarea fiecărui câine.\n\nNu stabilim un preț unic pentru toți cățelușii. Prețul fiecărui cățeluș poate varia în funcție de pedigree, calitățile individuale, realizările părinților, destinația puiului (companie, expoziții sau reproducție) și disponibilitatea din cadrul fiecărui cuib.\n\n**Prețurile încep de la 1.500 €, în funcție de rasă, pedigree și destinația puiului.**`
+        : `An Angels in Leash puppy is the result of years of experience, careful genetic selection, responsible planning, and unconditional dedication to the health and well-being of every dog.\n\nWe do not set a single flat price for all puppies. The price of each puppy may vary depending on pedigree, individual qualities, parental achievements, the puppy's purpose (companion, show, or breeding), and availability within each litter.\n\n**Prices start from €1,500, depending on breed, pedigree, and the puppy's purpose.**`,
+    },
+    {
+      id: "preturi-cta",
+      type: "button",
+      bg: "none",
+      align: "left",
+      label: ro ? "Pui & Prețuri" : "Puppies & Pricing",
+      href: "/p/preturi",
+      style: "secondary",
+    },
+    {
       id: "pui",
       type: "litters",
       bg: "paper",
@@ -508,6 +526,14 @@ function pricingPageBlocks(l: "ro" | "en"): PageBlock[] {
       body: ro
         ? `Un pui **Angels in Leash** reprezintă rezultatul a ani de experiență, selecție genetică atentă, planificare responsabilă și dedicare necondiționată pentru sănătatea și bunăstarea fiecărui câine.\n\nNu stabilim un preț unic pentru toți cățelușii. Prețul fiecărui cățeluș poate varia în funcție de pedigree, calitățile individuale, realizările părinților, destinația puiului (companie, expoziții sau reproducție) și disponibilitatea din cadrul fiecărui cuib.\n\n**Prețurile încep de la 1.500 €**, în funcție de rasă, pedigree și destinația puiului.\n\n### Programul de dezvoltare & ce include un pui Angels in Leash\n- Manipularea și socializarea zilnică\n- Stimularea neurologică timpurie (ENS)\n- Inițierea timpurie în mirosuri și desensibilizarea la sunete\n- Prezentarea diferitelor suprafețe, obiecte și medii\n- Învățarea de a purta zgardă și începerea dresajului cu lesa\n- Învățarea unor concepte simple precum „așteaptă”, „înapoi” și „culcat”\n- Familiarizarea cu apa, plimbările cu mașina și întâlnirea cu oameni noi\n- Evaluarea temperamentului și a personalității fiecărui cățeluș\n- **Pedigree emis de Cartea de Origine Română (COR)**\n- Microcip și carnet de sănătate\n- Vaccinări și deparazitări corespunzătoare vârstei\n- Evaluare veterinară înainte de plecare\n- Contract de vânzare și kit de plecare pentru noua familie\n- Consiliere și suport pe toată durata vieții câinelui\n\n*La Angels in Leash, nu vindem doar pui de rasă. Construim relații bazate pe încredere și oferim companioni care vor face parte din viața dumneavoastră pentru mulți ani.*`
         : `An **Angels in Leash** puppy is the result of years of experience, careful genetic selection, responsible planning, and an unconditional dedication to the health and well-being of every dog.\n\nWe do not set a single price for all puppies. The price of each puppy may vary depending on pedigree, individual qualities, the parents’ achievements, the puppy’s intended use (companion, shows, or breeding), and availability within each litter.\n\n**Prices start at €1,500**, depending on the breed and pedigree.\n\n### Development Program & What Is Included\n- Daily handling and socialization\n- Early neurological stimulation (ENS)\n- Early exposure to different smells and desensitization to sounds\n- Exposure to different surfaces, objects, and environments\n- Learning to wear a collar and beginning leash training\n- Learning simple commands such as “wait,” “back,” and “down”\n- Getting accustomed to water, car rides, and meeting new people\n- Assessment of each puppy’s temperament and personality\n- **Pedigree issued by the Romanian Stud Book (COR)**\n- Microchip and health record\n- Age-appropriate vaccinations and deworming\n- Pre-departure veterinary evaluation\n- Sales contract and starter kit for the new family\n- Advice and support throughout the dog’s life\n\n*At Angels in Leash, we don’t just sell purebred puppies. We build relationships based on trust and provide companions who will be part of your life for many years to come.*`,
+    },
+    {
+      id: "pui",
+      type: "litters",
+      bg: "paper",
+      align: "left",
+      eyebrow: ro ? "Cuiburi" : "Litters",
+      title: ro ? "Fătări în curs și planificate" : "Current & planned litters",
     },
     {
       id: "cta",
@@ -717,8 +743,9 @@ export const seedAngelsKennel = internalMutation({
       email: "contact@angelsinleash.ro",
       phone: "+40 700 000 000",
       socials: {
-        instagram: "https://instagram.com/angelsinleash",
-        facebook: "https://facebook.com/angelsinleash",
+        facebook: "https://www.facebook.com/angelsinleashkennel",
+        instagram: "https://www.instagram.com/angelsinleash",
+        tiktok: "https://www.tiktok.com/@angelsinleash",
       },
       plan: "pro",
       maxBreeds: 3,
@@ -1382,5 +1409,21 @@ export const seedPlaceholderDogDetails = internalMutation({
       }
     }
     return { updated };
+  },
+});
+
+export const updateSocials = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const kennel = await ctx.db.query("kennel").first();
+    if (!kennel) return { updated: false };
+    await ctx.db.patch("kennel", kennel._id, {
+      socials: {
+        facebook: "https://www.facebook.com/angelsinleashkennel",
+        instagram: "https://www.instagram.com/angelsinleash",
+        tiktok: "https://www.tiktok.com/@angelsinleash",
+      },
+    });
+    return { updated: true };
   },
 });

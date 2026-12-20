@@ -14,7 +14,8 @@ type Props = {
 /** A public editor page with exactly one H1: its main title block, or a hidden page title when it has none. */
 export default function PageBlocks({ title, blocks, images, mainId, className }: Props) {
   const hasSplitHero = blocks[0]?.type === "coverPhoto" && blocks[1]?.type === "hero";
-  const rest = hasSplitHero ? blocks.slice(2) : blocks;
+  const hasInlineSocials = hasSplitHero && blocks[2]?.type === "socials";
+  const rest = hasSplitHero ? blocks.slice(hasInlineSocials ? 3 : 2) : blocks;
   return (
     <div className={cn("@container", className)}>
       {mainId === null ? <h1 className="sr-only">{title}</h1> : null}
@@ -22,6 +23,7 @@ export default function PageBlocks({ title, blocks, images, mainId, className }:
         <SplitCoverHero
           block={blocks[1]}
           main={mainId === undefined || mainId === blocks[1].id}
+          showSocials={hasInlineSocials}
         />
       ) : null}
       {rest.map((b) => (

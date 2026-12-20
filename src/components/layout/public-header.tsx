@@ -57,18 +57,19 @@ function AccountLink({ onNavigate }: { onNavigate?: () => void }) {
       </Button>
     );
   }
+  const isAdmin = me?.role === "breeder" || me?.isSuperadmin;
   return (
     <Button
       render={
         <Link
-          to={me?.role === "breeder" ? "/admin" : "/portal"}
+          to={isAdmin ? "/admin" : "/portal"}
           onClick={onNavigate}
         />
       }
       nativeButton={false}
       size="sm"
     >
-      {me?.role === "breeder" ? t.admin : t.account}
+      {isAdmin ? t.admin : t.account}
     </Button>
   );
 }

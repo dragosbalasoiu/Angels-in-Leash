@@ -1,5 +1,7 @@
-import { Outlet, createFileRoute, Link } from "@tanstack/react-router";
+import { Navigate, Outlet, createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "convex/react";
 import { ShieldAlert } from "lucide-react";
+import { api } from "@/convex/_generated/api.js";
 import AppShell from "@/components/layout/app-shell.tsx";
 import RequireRole from "@/components/layout/require-role.tsx";
 import PagePlaceholder from "@/components/page-placeholder.tsx";
@@ -14,7 +16,11 @@ export const Route = createFileRoute("/portal")({
 
 function PortalLayout() {
   const kennel = useKennel();
+  const me = useQuery(api.users.me);
   const items = filterNavByFeatures(site.portalNav, kennel.features);
+  if (me && (me.role === "breeder" || me.isSuperadmin)) {
+    return <Navigate to="/admin" replace />;
+  }
   return (
     <RequireRole>
       <AppShell label="Portal proprietar" items={items} rootPath="/portal">

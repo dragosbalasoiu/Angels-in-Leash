@@ -7,6 +7,7 @@ import {
 import { Globe } from "lucide-react";
 import type { ComponentType } from "react";
 import { useKennel } from "@/hooks/use-kennel.ts";
+import { cn } from "@/lib/utils.ts";
 
 type IconProps = { className?: string; weight?: "regular" | "fill" };
 
@@ -18,12 +19,19 @@ const NETWORKS: Record<string, { label: string; Icon: ComponentType<IconProps> }
     tiktok: { label: "TikTok", Icon: TiktokLogo },
   };
 
-export default function SocialLinks() {
+export default function SocialLinks({
+  size = "sm",
+  className,
+}: {
+  size?: "sm" | "lg";
+  className?: string;
+}) {
   const { socials } = useKennel();
   const entries = Object.entries(socials).filter(([, url]) => url);
   if (entries.length === 0) return null;
+  const large = size === "lg";
   return (
-    <ul className="flex items-center gap-1">
+    <ul className={cn("flex items-center", large ? "gap-3" : "gap-1", className)}>
       {entries.map(([key, url]) => {
         const net = NETWORKS[key];
         const label = net?.label ?? key;
@@ -34,12 +42,15 @@ export default function SocialLinks() {
               target="_blank"
               rel="noreferrer"
               aria-label={label}
-              className="flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              className={cn(
+                "flex cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
+                large ? "size-12" : "size-9",
+              )}
             >
               {net ? (
-                <net.Icon className="size-5" weight="fill" />
+                <net.Icon className={large ? "size-7" : "size-5"} weight="fill" />
               ) : (
-                <Globe className="size-5" />
+                <Globe className={large ? "size-7" : "size-5"} />
               )}
             </a>
           </li>

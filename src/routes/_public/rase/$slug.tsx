@@ -3,7 +3,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { api } from "@/convex/_generated/api.js";
 import { mainHeadingId } from "@/convex/shared/seo.ts";
-import BreederCard from "@/components/dog/breeder-card.tsx";
+import BreedersBySex from "@/components/dog/breeders-by-sex.tsx";
+import LitterCard from "@/components/litter/litter-card.tsx";
 import PageBlocks from "@/components/pages/page-blocks.tsx";
 import PageTitle from "@/components/page-title.tsx";
 import { Button } from "@/components/ui/button.tsx";
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/_public/rase/$slug")({
     await Promise.all([
       prefetchLiveData(context.queryClient, breed.blocks, context.locale),
       context.queryClient.ensureQueryData(liveQueries.breeders()),
+      context.queryClient.ensureQueryData(liveQueries.litters(context.locale)),
     ]);
     return await resolveHead(context, {
       title: breed.name,
@@ -50,6 +52,8 @@ const TEXT = {
     eyebrow: "Despre rasă",
     contact: "Contactează-ne",
     waitlist: "Aplică pentru un pui",
+    littersEyebrow: "Cuiburi",
+    littersTitle: "Fătări în curs și planificate",
     dogsEyebrow: "Exemplarele noastre",
     dogsTitle: "Câinii noștri din această rasă",
     ctaTitle: "Îți dorești un companion din această rasă?",
@@ -59,6 +63,8 @@ const TEXT = {
     eyebrow: "About the breed",
     contact: "Contact us",
     waitlist: "Apply for a puppy",
+    littersEyebrow: "Litters",
+    littersTitle: "Current & planned litters",
     dogsEyebrow: "Our dogs",
     dogsTitle: "Our dogs of this breed",
     ctaTitle: "Looking for a companion of this breed?",
@@ -72,19 +78,51 @@ function BreedDetailPage() {
   const t = useT(TEXT);
   const { data: breed } = useSuspenseQuery(breedQuery(slug, locale));
   const { data: allDogs } = useSuspenseQuery(liveQueries.breeders());
+  const { data: allLitters } = useSuspenseQuery(liveQueries.litters(locale));
   if (!breed) return null;
 
   const breedDogs = allDogs.filter((d) => d.breed?.slug === breed.slug);
+  const breedLitters = allLitters.filter((l) => l.breed?.slug === breed.slug);
+  const main = mainHeadingId(breed.blocks);
 
   if (breed.blocks.length > 0) {
+    const headBlocks = breed.blocks.slice(0, 1);
+    const bodyBlocks = breed.blocks.slice(1);
     return (
       <>
         <PageBlocks
           title={breed.name}
-          blocks={breed.blocks}
+          blocks={headBlocks}
           images={breed.images}
-          mainId={mainHeadingId(breed.blocks)}
+          mainId={main}
         />
+        {breedLitters.length > 0 ? (
+          <section className="bg-secondary py-14 md:py-20">
+            <div className="mx-auto max-w-6xl space-y-10 px-5 md:px-8">
+              <div className="max-w-2xl space-y-3">
+                <p className="font-mono text-[11px] tracking-[0.26em] uppercase text-[var(--luxury-gold,#c69b47)]">
+                  {t.littersEyebrow}
+                </p>
+                <h2 className="text-3xl font-medium tracking-tight text-balance md:text-4xl">
+                  {t.littersTitle}
+                </h2>
+              </div>
+              <div className="divide-y divide-border/70">
+                {breedLitters.map((l) => (
+                  <LitterCard key={l._id} litter={l} />
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : null}
+        {bodyBlocks.length > 0 ? (
+          <PageBlocks
+            title={breed.name}
+            blocks={bodyBlocks}
+            images={breed.images}
+            mainId={main}
+          />
+        ) : null}
         {breedDogs.length > 0 ? (
           <section className="bg-secondary py-14 md:py-20">
             <div className="mx-auto max-w-6xl space-y-10 px-5 md:px-8">
@@ -92,11 +130,7 @@ function BreedDetailPage() {
                 <p className="font-mono text-xs tracking-[0.18em] uppercase text-primary">{t.dogsEyebrow}</p>
                 <h2 className="text-2xl font-semibold tracking-tight text-balance md:text-3xl">{t.dogsTitle}</h2>
               </div>
-              <div className="grid gap-x-12 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
-                {breedDogs.map((d) => (
-                  <BreederCard key={d._id} dog={d} />
-                ))}
-              </div>
+              <BreedersBySex dogs={breedDogs} headingAs="h3" />
             </div>
           </section>
         ) : null}
