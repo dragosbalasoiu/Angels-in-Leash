@@ -11,14 +11,42 @@ const TEXT = {
     contact: "Contact",
     privacy: "Politica de confidențialitate",
     cookies: "Politica de cookie-uri",
+    ambassador: "Ambasador Purina Pro Plan și Special One",
   },
   en: {
     links: "Useful links",
     contact: "Contact",
     privacy: "Privacy policy",
     cookies: "Cookie policy",
+    ambassador: "Purina Pro Plan & Special One Ambassador",
   },
 } satisfies Record<Locale, Record<string, string>>;
+
+function AmbassadorStrip({ label }: { label: string }) {
+  return (
+    <div className="border-t border-border/60 py-5">
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-center gap-4 px-4 sm:flex-row sm:gap-8 sm:px-6">
+        <p className="font-serif text-xs tracking-[0.18em] uppercase text-[var(--luxury-gold,#c69b47)]">
+          {label}
+        </p>
+        <div className="flex items-center gap-7">
+          <img
+            src="/brand/purina-pro-plan.png"
+            alt="Purina Pro Plan"
+            loading="lazy"
+            className="h-10 w-auto object-contain"
+          />
+          <img
+            src="/brand/special-one.png"
+            alt="Special One"
+            loading="lazy"
+            className="h-10 w-auto object-contain"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function PublicFooter() {
   const kennel = useKennel();
@@ -51,6 +79,7 @@ export default function PublicFooter() {
           </nav>
           <SocialLinks />
         </div>
+        <AmbassadorStrip label={t.ambassador} />
       </footer>
     );
   }
@@ -89,6 +118,7 @@ export default function PublicFooter() {
           ) : null}
         </div>
       </div>
+      <AmbassadorStrip label={t.ambassador} />
       <p className="border-t py-4 text-center text-xs text-muted-foreground">
         © {new Date().getFullYear()} {kennel.name}
       </p>
