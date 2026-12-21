@@ -741,6 +741,7 @@ export const seedAngelsKennel = internalMutation({
       about: aboutRo,
       city: "România",
       email: "contact@angelsinleash.ro",
+      emailFrom: "no-reply@angelsinleash.com",
       phone: "+40 700 000 000",
       socials: {
         facebook: "https://www.facebook.com/angelsinleashkennel",
@@ -1423,6 +1424,18 @@ export const updateSocials = internalMutation({
         instagram: "https://www.instagram.com/angelsinleash",
         tiktok: "https://www.tiktok.com/@angelsinleash",
       },
+    });
+    return { updated: true };
+  },
+});
+
+export const updateEmailFrom = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const kennel = await ctx.db.query("kennel").first();
+    if (!kennel) return { updated: false };
+    await ctx.db.patch("kennel", kennel._id, {
+      emailFrom: "no-reply@angelsinleash.com",
     });
     return { updated: true };
   },
