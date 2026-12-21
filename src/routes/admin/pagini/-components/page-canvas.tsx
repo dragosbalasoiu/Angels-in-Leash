@@ -184,8 +184,11 @@ export default function PageCanvas({
   const kennel = useKennel();
   const publicThemeVars = themeCssVars(kennel.theme) as React.CSSProperties;
   const mainId = mainHeadingId(blocks);
-  const hasSplitHero = blocks[0]?.type === "coverPhoto" && blocks[1]?.type === "hero";
-  const hasInlineSocials = hasSplitHero && blocks[2]?.type === "socials";
+  const splitIdx = blocks.findIndex(
+    (b, i) => b.type === "coverPhoto" && blocks[i + 1]?.type === "hero",
+  );
+  const hasSplitHero = splitIdx !== -1;
+  const hasInlineSocials = hasSplitHero && blocks[splitIdx + 2]?.type === "socials";
 
   return (
     <div className={cn("flex justify-center rounded-2xl bg-muted/60 p-3 sm:p-5", device === "mobile" && "py-6")}>
@@ -216,8 +219,8 @@ export default function PageCanvas({
                     last={i === blocks.length - 1}
                     preview={preview}
                     mainId={mainId}
-                    mergedIntoHero={(hasSplitHero && i === 0) || (hasInlineSocials && i === 2)}
-                    renderAsSplitHero={hasSplitHero && i === 1}
+                    mergedIntoHero={(hasSplitHero && i === splitIdx) || (hasInlineSocials && i === splitIdx + 2)}
+                    renderAsSplitHero={hasSplitHero && i === splitIdx + 1}
                     showSocialsInHero={hasInlineSocials}
                     actions={actions}
                   />
