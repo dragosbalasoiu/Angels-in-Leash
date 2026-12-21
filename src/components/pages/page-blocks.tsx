@@ -17,9 +17,10 @@ export default function PageBlocks({ title, blocks, images, mainId, className }:
     (b, i) => b.type === "coverPhoto" && blocks[i + 1]?.type === "hero",
   );
   const hasSplitHero = splitIdx !== -1;
+  const noteBlock = hasSplitHero && splitIdx > 0 && blocks[splitIdx - 1]?.type === "text" ? blocks[splitIdx - 1] : null;
   const hasInlineSocials = hasSplitHero && blocks[splitIdx + 2]?.type === "socials";
   const heroBlock = hasSplitHero ? blocks[splitIdx + 1] : null;
-  const beforeHero = hasSplitHero ? blocks.slice(0, splitIdx) : [];
+  const beforeHero = hasSplitHero ? blocks.slice(0, noteBlock ? splitIdx - 1 : splitIdx) : [];
   const afterHero = hasSplitHero
     ? blocks.slice(splitIdx + (hasInlineSocials ? 3 : 2))
     : blocks;
@@ -34,6 +35,7 @@ export default function PageBlocks({ title, blocks, images, mainId, className }:
           block={heroBlock}
           main={mainId === undefined || mainId === heroBlock.id}
           showSocials={hasInlineSocials}
+          noteMarkdown={noteBlock?.type === "text" ? noteBlock.body : undefined}
         />
       ) : null}
       {afterHero.map((b) => (

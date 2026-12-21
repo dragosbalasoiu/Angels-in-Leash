@@ -53,6 +53,7 @@ function SortableBlock({
   mergedIntoHero,
   renderAsSplitHero,
   showSocialsInHero,
+  heroNoteMarkdown,
   actions,
 }: {
   block: PageBlock;
@@ -65,6 +66,7 @@ function SortableBlock({
   mergedIntoHero?: boolean;
   renderAsSplitHero?: boolean;
   showSocialsInHero?: boolean;
+  heroNoteMarkdown?: string;
   actions: CanvasActions;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver, active } = useSortable({
@@ -103,6 +105,7 @@ function SortableBlock({
             block={block}
             main={mainId === undefined || mainId === block.id}
             showSocials={showSocialsInHero}
+            noteMarkdown={heroNoteMarkdown}
           />
         ) : (
           <BlockView block={block} images={images} editing mainId={mainId} />
@@ -188,6 +191,7 @@ export default function PageCanvas({
     (b, i) => b.type === "coverPhoto" && blocks[i + 1]?.type === "hero",
   );
   const hasSplitHero = splitIdx !== -1;
+  const noteBlock = hasSplitHero && splitIdx > 0 && blocks[splitIdx - 1]?.type === "text" ? blocks[splitIdx - 1] : null;
   const hasInlineSocials = hasSplitHero && blocks[splitIdx + 2]?.type === "socials";
 
   return (
@@ -219,9 +223,14 @@ export default function PageCanvas({
                     last={i === blocks.length - 1}
                     preview={preview}
                     mainId={mainId}
-                    mergedIntoHero={(hasSplitHero && i === splitIdx) || (hasInlineSocials && i === splitIdx + 2)}
+                    mergedIntoHero={
+                      (hasSplitHero && i === splitIdx) ||
+                      (Boolean(noteBlock) && i === splitIdx - 1) ||
+                      (hasInlineSocials && i === splitIdx + 2)
+                    }
                     renderAsSplitHero={hasSplitHero && i === splitIdx + 1}
                     showSocialsInHero={hasInlineSocials}
+                    heroNoteMarkdown={noteBlock?.type === "text" ? noteBlock.body : undefined}
                     actions={actions}
                   />
                 ))}

@@ -87,10 +87,12 @@ export function SplitCoverHero({
   block,
   main,
   showSocials = false,
+  noteMarkdown,
 }: {
   block: Extract<PageBlock, { type: "hero" }>;
   main: boolean;
   showSocials?: boolean;
+  noteMarkdown?: string;
 }) {
   const kennel = useKennel();
   const { data: gallery } = useSuspenseQuery(liveQueries.photos(useLocale()));
@@ -133,6 +135,12 @@ export function SplitCoverHero({
                 <LinkButton label={block.button2Label} href={block.button2Href || "#"} primary={false} dark={false} />
               ) : null}
             </div>
+          ) : null}
+          {noteMarkdown?.trim() ? (
+            <MarkdownBody
+              markdown={noteMarkdown}
+              className="prose-sm max-w-lg text-left text-muted-foreground [&_p]:my-1"
+            />
           ) : null}
         </div>
         {url ? (
