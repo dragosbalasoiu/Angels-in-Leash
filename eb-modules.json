@@ -1,0 +1,18 @@
+{
+  "platformVersion": "1.0.0",
+  "modules": {
+    "core": { "version": "1.0.0", "enabled": true },
+    "waitlist": { "version": "1.0.0", "enabled": true },
+    "compatQuiz": { "version": "1.0.0", "enabled": true },
+    "temperament": { "version": "1.0.0", "enabled": true },
+    "heatAndMating": { "version": "1.0.0", "enabled": true },
+    "puppyTracking": { "version": "1.0.0", "enabled": true },
+    "contracts": { "version": "1.0.0", "enabled": true },
+    "ownerPortal": { "version": "1.0.0", "enabled": true },
+    "finance": { "version": "1.0.0", "enabled": true },
+    "notifications": { "version": "1.0.0", "enabled": true },
+    "blog": { "version": "1.0.0", "enabled": true },
+    "translations": { "version": "1.0.0", "enabled": true },
+    "printStudio": { "version": "1.0.0", "enabled": true }
+  }
+}
